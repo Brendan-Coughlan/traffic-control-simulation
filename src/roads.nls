@@ -1,0 +1,21 @@
+to setup-roads
+  ask patches [
+    set pcolor green
+    set road? false
+    
+    if abs pxcor <= 8 or abs pycor <= 8 [
+      ifelse (
+        (
+          (pxcor = 0 and pycor mod 8 <= 2) or
+          (pycor = 0 and pxcor mod 8 <= 2)
+        )
+        and not (pxcor >= -8 and pxcor <= 8 and pycor >= -8 and pycor <= 8)
+        ) [ 
+        set pcolor white
+      ] [
+      set pcolor (gray - 3)
+      ]
+      set road? true
+    ]
+  ]
+end

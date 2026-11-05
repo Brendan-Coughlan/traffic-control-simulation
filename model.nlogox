@@ -3,12 +3,18 @@
   <code>__includes [
   "src/vehicles.nls"
   "src/roads.nls"
+  "src/traffic-lights.nls"
+  "src/vehicle-spawner.nls"
 ]
 
 breed [vehicles vehicle]
 
 globals [
   light-phase
+  light-timer
+  light-duration
+  spawn-rate
+  spawn-timer
 ]
 
 vehicles-own [
@@ -24,23 +30,30 @@ to setup
   clear-all
 
   setup-roads
-  setup-vehicles 10
-
-  set light-phase 0
+  setup-lights
+  setup-spawner
   
   reset-ticks
 end
 
 to go
+  spawn-vehicles
+  remove-vehicles
+  
+  update-light-phase
+  
   ask vehicles [
     move-vehicle
   ]
-  plot-distance-traveled
   
+  if any? vehicles [
+    plot-distance-traveled
+  ]
+    
   tick
 end</code>
   <widgets>
-    <view x="368" wrappingAllowedX="true" y="10" frameRate="30.0" minPycor="-16" height="434" showTickCounter="true" patchSize="13.0" fontSize="10" wrappingAllowedY="true" width="434" tickCounterLabel="ticks" maxPycor="16" updateMode="1" maxPxcor="16" minPxcor="-16"></view>
+    <view x="315" wrappingAllowedX="false" y="35" frameRate="30.0" minPycor="-64" height="520" showTickCounter="true" patchSize="4.0" fontSize="10" wrappingAllowedY="false" width="520" tickCounterLabel="ticks" maxPycor="64" updateMode="1" maxPxcor="64" minPxcor="-64"></view>
     <button x="160" y="141" height="40" disableUntilTicks="true" forever="true" kind="Observer" width="55" display="Go">go</button>
     <button x="160" y="88" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="Setup">setup</button>
     <plot x="72" autoPlotX="true" yMax="100.0" autoPlotY="true" yAxis="Average Distance" y="265" xMin="0.0" height="175" legend="false" xMax="100.0" yMin="0.0" width="230" xAxis="Ticks" display="Distance Traveled">
@@ -257,12 +270,69 @@ end</code>
       <circle x="47" y="195" marked="true" color="-1920102913" diameter="58" filled="true"></circle>
       <circle x="195" y="195" marked="true" color="-1920102913" diameter="58" filled="true"></circle>
     </shape>
+    <shape name="car top" rotatable="true" editableColorIndex="0">
+      <polygon color="-1920102913" filled="true" marked="true">
+        <point x="151" y="8"></point>
+        <point x="119" y="10"></point>
+        <point x="98" y="25"></point>
+        <point x="86" y="48"></point>
+        <point x="82" y="225"></point>
+        <point x="90" y="270"></point>
+        <point x="105" y="289"></point>
+        <point x="150" y="294"></point>
+        <point x="195" y="291"></point>
+        <point x="210" y="270"></point>
+        <point x="219" y="225"></point>
+        <point x="214" y="47"></point>
+        <point x="201" y="24"></point>
+        <point x="181" y="11"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="210" y="195"></point>
+        <point x="195" y="210"></point>
+        <point x="195" y="135"></point>
+        <point x="210" y="105"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="105" y="255"></point>
+        <point x="120" y="270"></point>
+        <point x="180" y="270"></point>
+        <point x="195" y="255"></point>
+        <point x="195" y="225"></point>
+        <point x="105" y="225"></point>
+      </polygon>
+      <polygon color="255" filled="true" marked="false">
+        <point x="90" y="195"></point>
+        <point x="105" y="210"></point>
+        <point x="105" y="135"></point>
+        <point x="90" y="105"></point>
+      </polygon>
+      <polygon color="-1" filled="true" marked="false">
+        <point x="205" y="29"></point>
+        <point x="180" y="30"></point>
+        <point x="181" y="11"></point>
+      </polygon>
+      <line endX="195" startY="165" marked="false" color="-1920102913" endY="165" startX="210"></line>
+      <line endX="105" startY="165" marked="false" color="-1920102913" endY="165" startX="90"></line>
+      <polygon color="255" filled="true" marked="false">
+        <point x="121" y="135"></point>
+        <point x="180" y="134"></point>
+        <point x="204" y="97"></point>
+        <point x="182" y="89"></point>
+        <point x="153" y="85"></point>
+        <point x="120" y="89"></point>
+        <point x="98" y="97"></point>
+      </polygon>
+      <line endX="195" startY="90" marked="false" color="255" endY="30" startX="210"></line>
+      <line endX="105" startY="90" marked="false" color="255" endY="30" startX="90"></line>
+      <polygon color="-1" filled="true" marked="false">
+        <point x="95" y="29"></point>
+        <point x="120" y="30"></point>
+        <point x="119" y="11"></point>
+      </polygon>
+    </shape>
     <shape name="circle" rotatable="false" editableColorIndex="0">
       <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
-    </shape>
-    <shape name="circle 2" rotatable="false" editableColorIndex="0">
-      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
-      <circle x="30" y="30" marked="false" color="255" diameter="240" filled="true"></circle>
     </shape>
     <shape name="cow" rotatable="false" editableColorIndex="0">
       <polygon color="-1920102913" filled="true" marked="true">
@@ -451,6 +521,10 @@ end</code>
         <point x="135" y="240"></point>
       </polygon>
     </shape>
+    <shape name="green light" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="751909887" diameter="240" filled="true"></circle>
+    </shape>
     <shape name="house" rotatable="false" editableColorIndex="0">
       <rectangle endX="255" startY="120" marked="true" color="-1920102913" endY="285" startX="45" filled="true"></rectangle>
       <rectangle endX="180" startY="210" marked="false" color="255" endY="285" startX="120" filled="true"></rectangle>
@@ -608,6 +682,10 @@ end</code>
         <point x="180" y="45"></point>
         <point x="165" y="90"></point>
       </polygon>
+    </shape>
+    <shape name="red light" rotatable="false" editableColorIndex="0">
+      <circle x="0" y="0" marked="true" color="-1920102913" diameter="300" filled="true"></circle>
+      <circle x="30" y="30" marked="false" color="-684578305" diameter="240" filled="true"></circle>
     </shape>
     <shape name="sheep" rotatable="false" editableColorIndex="15">
       <circle x="203" y="65" marked="true" color="-1" diameter="88" filled="true"></circle>

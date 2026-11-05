@@ -1,0 +1,59 @@
+to setup-spawner
+  set spawn-rate 10
+  set spawn-timer 0
+end
+
+to spawn-vehicles
+  set spawn-timer spawn-timer + 1
+  
+  if spawn-timer >= spawn-rate [
+    set spawn-timer 0
+    
+    let direction one-of [0 90 180 270]
+    
+    let spawn-x 0
+    let spawn-y 0
+    
+    if direction = 0 [
+      set spawn-x 4
+      set spawn-y min-pycor
+    ]
+
+    if direction = 180 [
+      set spawn-x -4
+      set spawn-y max-pycor
+    ]
+
+    if direction = 90 [
+      set spawn-x min-pxcor
+      set spawn-y -4
+    ]
+
+    if direction = 270 [
+      set spawn-x max-pxcor
+      set spawn-y 4
+    ]
+    
+    create-vehicles 1 [
+      set shape "car top"
+      set color blue
+      set size 8
+      set speed 2
+      set distance-traveled 0
+
+      set heading direction
+      setxy spawn-x spawn-y
+    ]
+  ]
+end
+
+to remove-vehicles
+  ask vehicles [
+    if (heading = 0 and ycor >= max-pycor - 2) or
+       (heading = 180 and ycor <= min-pycor + 2) or
+       (heading = 90 and xcor >= max-pxcor - 2) or
+       (heading = 270 and xcor <= min-pxcor + 2) [
+      die
+    ]
+  ]
+end

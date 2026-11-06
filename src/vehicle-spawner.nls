@@ -16,7 +16,7 @@ to spawn-vehicles
     
     if direction = 0 [
       set spawn-x 4
-      set spawn-y min-pycor
+      set spawn-y min-pycor + 10
     ]
 
     if direction = 180 [

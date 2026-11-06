@@ -1,14 +1,74 @@
 to setup-lights
   set light-phase 0
   set light-timer 0
-  set light-duration 50
+
+  ask traffic-lights [ die ]
+
+  ;; Create four lights with explicit IDs
+  foreach (range 4) [ i ->
+    create-traffic-lights 1 [
+      set light-id i
+      set size 6
+      set color black
+    ]
+  ]
+
+  ;; Northbound vehicles
+  ask traffic-lights with [light-id = 0] [
+    setxy -12 12
+  ]
+
+  ;; Southbound vehicles
+  ask traffic-lights with [light-id = 1] [
+    setxy 12 -12
+  ]
+
+  ;; Eastbound vehicles
+  ask traffic-lights with [light-id = 2] [
+    setxy -12 -12
+  ]
+
+  ;; Westbound vehicles
+  ask traffic-lights with [light-id = 3] [
+    setxy 12 12
+  ]
+
+  update-light-colors
 end
-  
- to update-light-phase
+
+
+to update-light-phase
   set light-timer light-timer + 1
-  
+
   if light-timer >= light-duration [
     set light-phase 1 - light-phase
     set light-timer 0
+
+    update-light-colors
+  ]
+end
+
+
+to update-light-colors
+  ifelse light-phase = 0 [
+    ;; North-South GREEN
+    ask traffic-lights with [light-id = 0 or light-id = 1] [
+      set shape "green light"
+    ]
+
+    ;; East-West RED
+    ask traffic-lights with [light-id = 2 or light-id = 3] [
+      set shape "red light"
+    ]
+  ] [
+    ;; North-South RED
+    ask traffic-lights with [light-id = 0 or light-id = 1] [
+      set shape "red light"
+    ]
+
+    ;; East-West GREEN
+    ask traffic-lights with [light-id = 2 or light-id = 3] [
+      set shape "green light"
+    ]
   ]
 end

@@ -37,15 +37,18 @@ to setup-lights
 end
 
 
-to update-light-phase
+to update-fixed-controller
   set light-timer light-timer + 1
 
   if light-timer >= light-duration [
-    set light-phase 1 - light-phase
-    set light-timer 0
-
-    update-light-colors
+    switch-light-phase
   ]
+end
+
+to switch-light-phase
+  set light-phase 1 - light-phase
+  set light-timer 0
+  update-light-colors
 end
 
 

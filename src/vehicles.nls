@@ -6,6 +6,8 @@ to setup-vehicles [initial-vehicle-amount]
     
     set speed 2
     set distance-traveled 0
+    set waiting-time 0
+    set stopped? false
     
     set heading one-of [0 90 180 270]
     
@@ -28,37 +30,43 @@ to setup-vehicles [initial-vehicle-amount]
 end
 
 to move-vehicle
-  if can-vehicle-move? and not vehicle-ahead? [
+  ifelse can-vehicle-move? and not vehicle-ahead? [
     forward speed
+    
     set distance-traveled distance-traveled + speed
+    set stopped? false
+  ] [
+    set stopped? true
+    set waiting-time waiting-time + 1
   ]
 end
 
+
 to-report can-vehicle-move?
-  ;; Northbound vehicles (heading 0)
-  if heading = 0 and light-phase = 0 [
-    if ycor < -12 and ycor + speed >= -12 [
+  ;; Northbound: stop before entering on red
+  if heading = 0 and light-phase = 1 [
+    if ycor <= -12 and ycor + speed > -12 [
       report false
     ]
   ]
 
-  ;; Southbound vehicles (heading 180)
-  if heading = 180 and light-phase = 0 [
-    if ycor > 12 and ycor - speed <= 12 [
+  ;; Southbound
+  if heading = 180 and light-phase = 1 [
+    if ycor >= 12 and ycor - speed < 12 [
       report false
     ]
   ]
 
-  ;; Eastbound vehicles (heading 90)
-  if heading = 90 and light-phase = 1 [
-    if xcor < -12 and xcor + speed >= -12 [
+  ;; Eastbound
+  if heading = 90 and light-phase = 0 [
+    if xcor <= -12 and xcor + speed > -12 [
       report false
     ]
   ]
 
-  ;; Westbound vehicles (heading 270)
-  if heading = 270 and light-phase = 1 [
-    if xcor > 12 and xcor - speed <= 12 [
+  ;; Westbound
+  if heading = 270 and light-phase = 0 [
+    if xcor >= 12 and xcor - speed < 12 [
       report false
     ]
   ]
@@ -66,14 +74,13 @@ to-report can-vehicle-move?
   report true
 end
 
+
 to-report vehicle-ahead?
   let cars-ahead other vehicles in-cone 10 30
 
-  if any? cars-ahead [
-    report true
+  report any? cars-ahead with [
+    heading = [heading] of myself
   ]
-
-  report false
 end
 
 to plot-distance-traveled
@@ -81,3 +88,32 @@ to plot-distance-traveled
   set-current-plot-pen "default"
   plot mean[distance-traveled] of vehicles
   end
+
+to-report north-south-queue
+  report count vehicles with [
+    (heading = 0 or heading = 180) and
+    stopped?
+  ]
+end
+
+
+to-report east-west-queue
+  report count vehicles with [
+    (heading = 90 or heading = 270) and
+    stopped?
+  ]
+end
+
+
+to-report total-queue
+  report north-south-queue + east-west-queue
+end
+
+
+to-report average-waiting-time
+  if completed-vehicles = 0 [
+    report 0
+  ]
+
+  report total-wait-time / completed-vehicles
+end

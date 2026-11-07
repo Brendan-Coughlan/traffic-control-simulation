@@ -1,34 +1,3 @@
-to setup-vehicles [initial-vehicle-amount]
-  create-vehicles initial-vehicle-amount [
-    set shape "car top"
-    set color blue
-    set size 8
-    
-    set speed 2
-    set distance-traveled 0
-    set waiting-time 0
-    set stopped? false
-    
-    set heading one-of [0 90 180 270]
-    
-    if heading = 0 [
-      setxy 4 min-pycor
-    ]
-
-    if heading = 180 [
-      setxy -4 max-pycor
-    ]
-
-    if heading = 90 [
-      setxy min-pxcor -4
-    ]
-
-    if heading = 270 [
-      setxy max-pxcor 4
-    ]
-  ]
-end
-
 to move-vehicle
   ifelse can-vehicle-move? and not vehicle-ahead? [
     forward speed

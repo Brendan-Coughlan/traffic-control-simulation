@@ -1,12 +1,11 @@
 to setup-spawner
-  set spawn-rate 10
   set spawn-timer 0
 end
 
 to spawn-vehicles
   set spawn-timer spawn-timer + 1
   
-  if spawn-timer >= spawn-rate [
+  if spawn-timer >= spawn-delay [
     set spawn-timer 0
     
     let direction one-of [0 90 180 270]
@@ -49,6 +48,7 @@ to spawn-vehicles
         set distance-traveled 0
         set waiting-time 0
         set stopped? false
+        set entry-tick ticks
 
         set heading direction
         setxy spawn-x spawn-y

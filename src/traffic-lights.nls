@@ -4,32 +4,35 @@ to setup-lights
 
   ask traffic-lights [ die ]
 
-  ;; Create four lights with explicit IDs
-  foreach (range 4) [ i ->
-    create-traffic-lights 1 [
-      set light-id i
-      set size 6
-      set color black
-    ]
-  ]
-
   ;; Northbound vehicles
-  ask traffic-lights with [light-id = 0] [
+  create-traffic-lights 1 [
+    set light-id 0
+    set size 6
+    set color black
     setxy -12 12
   ]
 
   ;; Southbound vehicles
-  ask traffic-lights with [light-id = 1] [
+  create-traffic-lights 1 [
+    set light-id 1
+    set size 6
+    set color black
     setxy 12 -12
   ]
 
   ;; Eastbound vehicles
-  ask traffic-lights with [light-id = 2] [
+  create-traffic-lights 1 [
+    set light-id 2
+    set size 6
+    set color black
     setxy -12 -12
   ]
 
   ;; Westbound vehicles
-  ask traffic-lights with [light-id = 3] [
+  create-traffic-lights 1 [
+    set light-id 3
+    set size 6
+    set color black
     setxy 12 12
   ]
 

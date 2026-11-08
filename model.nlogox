@@ -11,6 +11,8 @@ breed [vehicles vehicle]
 breed [traffic-lights traffic-light]
 
 globals [
+  pending-spawns
+  
   light-phase
   light-timer
   spawn-timer
@@ -90,8 +92,8 @@ end</code>
     <monitor x="1060" precision="10" y="353" height="60" fontSize="11" width="100" display="Average Waiting Time">average-waiting-time</monitor>
     <monitor x="1060" precision="0" y="441" height="60" fontSize="11" width="100" display="North &amp; South Queue">north-south-queue</monitor>
     <monitor x="1060" precision="0" y="530" height="60" fontSize="11" width="100" display="West &amp; East Queue">east-west-queue</monitor>
-    <slider x="965" step="0.1" y="170" max="30" width="250" display="spawn-delay" height="50" min="0" direction="Horizontal" default="10.0" variable="spawn-delay"></slider>
-    <slider x="955" step="1" y="105" max="1000" width="250" display="light-duration" height="50" min="0" direction="Horizontal" default="122.0" variable="light-duration"></slider>
+    <slider x="965" step="0.1" y="170" max="30" width="250" display="spawn-delay" height="50" min="0" direction="Horizontal" default="0.3" variable="spawn-delay"></slider>
+    <slider x="955" step="1" y="105" max="1000" width="250" display="light-duration" height="50" min="0" direction="Horizontal" default="0.0" variable="light-duration"></slider>
   </widgets>
   <info>## WHAT IS IT?
 

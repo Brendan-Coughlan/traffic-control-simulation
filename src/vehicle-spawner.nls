@@ -1,5 +1,8 @@
 to setup-spawner
   set spawn-timer 0
+ 
+  ;; [North, East, South, West]
+  set pending-spawns [0 0 0 0]  
 end
 
 to spawn-vehicles
@@ -9,51 +12,64 @@ to spawn-vehicles
     set spawn-timer 0
     
     let direction one-of [0 90 180 270]
+    let index position direction [0 90 180 270]
     
-    let spawn-x 0
-    let spawn-y 0
+    set pending-spawns replace-item index pending-spawns
+    ((item index pending-spawns) + 1)
+  ]
     
-    if direction = 0 [
-      set spawn-x 4
-      set spawn-y min-pycor
-    ]
-
-    if direction = 180 [
-      set spawn-x -4
-      set spawn-y max-pycor
-    ]
-
-    if direction = 90 [
-      set spawn-x min-pxcor
-      set spawn-y -4
-    ]
-
-    if direction = 270 [
-      set spawn-x max-pxcor
-      set spawn-y 4
-    ]
+  foreach [0 90 180 270] [direction ->
+    let index position direction [0 90 180 270]
     
-    ;; Check if entrance is occupied
-    let spawn-blocked? any? vehicles with [
-      abs (xcor - spawn-x) < 6 and
-      abs (ycor - spawn-y) < 6
-    ]
-
-    if not spawn-blocked? [
-      create-vehicles 1 [
-        set shape "car top"
-        set color blue
-        set size 8
-        set speed 2
-        set distance-traveled 0
-        set waiting-time 0
-        set stopped? false
-        set entry-tick ticks
-
-        set heading direction
-        setxy spawn-x spawn-y
+    if item index pending-spawns > 0 [
+      let spawn-x 0
+      let spawn-y 0
+      
+      if direction = 0 [
+        set spawn-x 4
+        set spawn-y min-pycor
       ]
-      set total-vehicles-generated total-vehicles-generated + 1
+      
+      if direction = 90 [
+        set spawn-x min-pxcor
+        set spawn-y -4
+      ]
+      
+      if direction = 180 [
+        set spawn-x -4
+        set spawn-y max-pycor
+      ]
+      
+      if direction = 270 [
+        set spawn-x max-pxcor
+        set spawn-y 4
+      ]
+      
+      let spawn-blocked? any? vehicles with [
+        abs (xcor - spawn-x) < 6 and
+        abs (ycor - spawn-y) < 6
+      ]
+      
+      if not spawn-blocked? [
+        create-vehicles 1 [
+          set shape "car top"
+          set color blue
+          set size 8
+          set speed 2
+          set distance-traveled 0
+          set waiting-time 0
+          set stopped? false
+          set entry-tick ticks
+
+          set heading direction
+          setxy spawn-x spawn-y
+        ]
+        
+        set total-vehicles-generated total-vehicles-generated + 1
+        
+        set pending-spawns replace-item index pending-spawns
+        ((item index pending-spawns) - 1)
+      ]
     ]
   ]
 end

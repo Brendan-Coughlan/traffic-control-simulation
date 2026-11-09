@@ -20,6 +20,10 @@ globals [
   total-wait-time
   completed-vehicles
   total-vehicles-generated
+  
+  queue-length-sum
+  queue-samples
+  max-queue-length
 ]
 
 vehicles-own [
@@ -43,6 +47,10 @@ to setup
   set total-wait-time 0
   set completed-vehicles 0
   set total-vehicles-generated 0
+  
+  set queue-length-sum 0
+  set queue-samples 0
+  set max-queue-length 0
 
   setup-roads
   setup-lights
@@ -65,7 +73,9 @@ to go
   ]
   
   remove-vehicles
-    
+  
+  update-queue-metrics
+  
   tick
 end
 
@@ -98,13 +108,30 @@ to-report total-system-queue
   report north-south-queue + east-west-queue + pending-vehicle-count
 end
 
-
 to-report average-waiting-time
   if completed-vehicles = 0 [
     report 0
   ]
 
   report total-wait-time / completed-vehicles
+end
+
+to update-queue-metrics
+  let current-queue total-system-queue
+  
+  set queue-length-sum queue-length-sum + current-queue
+  
+  set queue-samples queue-samples + 1
+  
+  set max-queue-length max(list max-queue-length current-queue)
+end
+
+to-report average-queue-length
+  if queue-samples = 0 [
+    report 0
+  ]
+  
+  report queue-length-sum / queue-samples
 end]]></code>
   <widgets>
     <view x="465" wrappingAllowedX="false" y="50" frameRate="30.0" minPycor="-64" height="520" showTickCounter="true" patchSize="4.0" fontSize="10" wrappingAllowedY="false" width="520" tickCounterLabel="ticks" maxPycor="64" updateMode="1" maxPxcor="64" minPxcor="-64"></view>

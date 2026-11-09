@@ -9,7 +9,7 @@ to setup-lights
     set light-id 0
     set size 6
     set color black
-    setxy -12 12
+    setxy 12 -12
   ]
 
   ;; Southbound vehicles
@@ -17,7 +17,7 @@ to setup-lights
     set light-id 1
     set size 6
     set color black
-    setxy 12 -12
+    setxy -12 12
   ]
 
   ;; Eastbound vehicles

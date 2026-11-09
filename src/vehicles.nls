@@ -2,7 +2,6 @@ to move-vehicle
   ifelse can-vehicle-move? and not vehicle-ahead? [
     forward speed
     
-    set distance-traveled distance-traveled + speed
     set stopped? false
   ] [
     set stopped? true
@@ -50,39 +49,4 @@ to-report vehicle-ahead?
   report any? cars-ahead with [
     heading = [heading] of myself
   ]
-end
-
-to plot-distance-traveled
-  set-current-plot "Distance Traveled"
-  set-current-plot-pen "default"
-  plot mean[distance-traveled] of vehicles
-  end
-
-to-report north-south-queue
-  report count vehicles with [
-    (heading = 0 or heading = 180) and
-    stopped?
-  ]
-end
-
-
-to-report east-west-queue
-  report count vehicles with [
-    (heading = 90 or heading = 270) and
-    stopped?
-  ]
-end
-
-
-to-report total-queue
-  report north-south-queue + east-west-queue
-end
-
-
-to-report average-waiting-time
-  if completed-vehicles = 0 [
-    report 0
-  ]
-
-  report total-wait-time / completed-vehicles
 end

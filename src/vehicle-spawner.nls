@@ -2,7 +2,7 @@ to setup-spawner
   set spawn-timer 0
  
   ;; [North, East, South, West]
-  set pending-spawns [0 0 0 0]  
+  set pending-spawns [[] [] [] []]
 end
 
 to spawn-vehicles
@@ -14,14 +14,14 @@ to spawn-vehicles
     let direction one-of [0 90 180 270]
     let index position direction [0 90 180 270]
     
-    set pending-spawns replace-item index pending-spawns
-    ((item index pending-spawns) + 1)
+    let queue item index pending-spawns
+    set pending-spawns replace-item index pending-spawns (lput ticks queue)
   ]
     
   foreach [0 90 180 270] [direction ->
     let index position direction [0 90 180 270]
     
-    if item index pending-spawns > 0 [
+    if not empty? (item index pending-spawns) [
       let spawn-x 0
       let spawn-y 0
       
@@ -51,13 +51,16 @@ to spawn-vehicles
       ]
       
       if not spawn-blocked? [
+        let queue item index pending-spawns
+        let arrival-tick first queue
+        
         create-vehicles 1 [
           set shape "car top"
           set color blue
           set size 8
           set speed 2
           set distance-traveled 0
-          set waiting-time 0
+          set waiting-time (ticks - arrival-tick)
           set stopped? false
           set entry-tick ticks
 
@@ -67,8 +70,7 @@ to spawn-vehicles
         
         set total-vehicles-generated total-vehicles-generated + 1
         
-        set pending-spawns replace-item index pending-spawns
-        ((item index pending-spawns) - 1)
+        set pending-spawns replace-item index pending-spawns (but-first queue)
       ]
     ]
   ]

@@ -1,21 +1,35 @@
 to setup-spawner
-  set spawn-timer 0
- 
-  ;; [North, East, South, West]
+  ;; Northbound, Eastbound, Southbound, Westbound
   set pending-spawns [[] [] [] []]
 end
 
-to spawn-vehicles
-  set spawn-timer spawn-timer + 1
-  
-  if spawn-timer >= spawn-delay [
-    set spawn-timer 0
+to spawn-vehicles  
+  foreach [0 90 180 270] [direction ->
+    let arrival-rate 0
     
-    let direction one-of [0 90 180 270]
-    let index position direction [0 90 180 270]
+    if direction = 0 [
+      set arrival-rate north-arrival-rate
+    ]
     
-    let queue item index pending-spawns
-    set pending-spawns replace-item index pending-spawns (lput ticks queue)
+    if direction = 90 [
+      set arrival-rate east-arrival-rate
+    ]
+
+    if direction = 180 [
+      set arrival-rate south-arrival-rate
+    ]
+
+    if direction = 270 [
+      set arrival-rate west-arrival-rate
+    ]
+    
+    if random-float 1 < arrival-rate [
+      let index position direction [0 90 180 270]
+      let queue item index pending-spawns
+      
+      set pending-spawns replace-item index pending-spawns (lput ticks queue)
+      set total-arrival-requests total-arrival-requests + 1
+    ]
   ]
     
   foreach [0 90 180 270] [direction ->

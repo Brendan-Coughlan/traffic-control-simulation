@@ -1,6 +1,7 @@
 to setup-lights
   set light-phase 0
   set light-timer 0
+  set next-light-phase 1
 
   ask traffic-lights [ die ]
 
@@ -42,21 +43,31 @@ end
 
 to update-fixed-controller
   set light-timer light-timer + 1
-
-  if light-timer >= light-duration [
-    switch-light-phase
+  
+  ifelse light-phase = 2 [
+    if light-timer >= 1 and intersection-clear? [
+      set light-phase next-light-phase
+      set light-timer 0
+      update-light-colors
+    ]
+  ] [
+    if light-timer >= (max (list 1 light-duration)) [
+      switch-light-phase
+    ]
   ]
 end
 
 to switch-light-phase
-  set light-phase 1 - light-phase
+  set next-light-phase 1 - light-phase
+  set light-phase 2
   set light-timer 0
   update-light-colors
 end
 
 
 to update-light-colors
-  ifelse light-phase = 0 [
+  (ifelse 
+    light-phase = 0 [
     ;; North-South GREEN
     ask traffic-lights with [light-id = 0 or light-id = 1] [
       set shape "green light"
@@ -66,7 +77,8 @@ to update-light-colors
     ask traffic-lights with [light-id = 2 or light-id = 3] [
       set shape "red light"
     ]
-  ] [
+  ]
+    light-phase = 1 [
     ;; North-South RED
     ask traffic-lights with [light-id = 0 or light-id = 1] [
       set shape "red light"
@@ -77,4 +89,33 @@ to update-light-colors
       set shape "green light"
     ]
   ]
+    light-phase = 2 [
+      ;; North-South-East-West YELLOW
+      ask traffic-lights [
+        set shape "yellow light"
+      ]
+    ]
+  )
+end
+
+to-report intersection-clear?
+  let crossing-vehicles vehicles with [
+    ;; Northbound vehicles that passed the stop line
+    (heading = 0 and
+     ycor > -12 and ycor <= 16) or
+
+    ;; Southbound vehicles
+    (heading = 180 and
+     ycor < 12 and ycor >= -16) or
+
+    ;; Eastbound vehicles
+    (heading = 90 and
+     xcor > -12 and xcor <= 16) or
+
+    ;; Westbound vehicles
+    (heading = 270 and
+     xcor < 12 and xcor >= -16)
+  ]
+
+  report not any? crossing-vehicles
 end

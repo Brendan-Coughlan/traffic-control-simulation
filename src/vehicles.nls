@@ -12,28 +12,28 @@ end
 
 to-report can-vehicle-move?
   ;; Northbound: stop before entering on red
-  if heading = 0 and light-phase = 1 [
+  if heading = 0 and light-phase != 0 [
     if ycor <= -12 and ycor + speed > -12 [
       report false
     ]
   ]
 
   ;; Southbound
-  if heading = 180 and light-phase = 1 [
+  if heading = 180 and light-phase != 0 [
     if ycor >= 12 and ycor - speed < 12 [
       report false
     ]
   ]
 
   ;; Eastbound
-  if heading = 90 and light-phase = 0 [
+  if heading = 90 and light-phase != 1 [
     if xcor <= -12 and xcor + speed > -12 [
       report false
     ]
   ]
 
   ;; Westbound
-  if heading = 270 and light-phase = 0 [
+  if heading = 270 and light-phase != 1 [
     if xcor >= 12 and xcor - speed < 12 [
       report false
     ]

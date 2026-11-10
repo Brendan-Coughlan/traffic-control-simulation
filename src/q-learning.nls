@@ -1,0 +1,292 @@
+to setup-q-learning
+  set q-table table:make
+  
+  set rl-learning-rate 0.1
+  set rl-discount-factor 0.95
+  set rl-epsilon 0.2
+  
+  set rl-decision-interval 10
+  set rl-min-green 20
+  set rl-max-green 600
+  
+  set rl-last-state []
+  set rl-last-action -1
+  set rl-interval-wait 0
+  
+  set rl-training? false
+  set rl-next-decision-tick 0
+  set rl-episode-number 0
+  set rl-training-history []
+end
+
+to-report rl-queue-bin [queue-size]
+  (ifelse
+    queue-size = 0 [
+      report 0
+    ]
+    queue-size <= 4 [
+      report 1
+    ]
+    queue-size <= 19 [
+      report 2
+    ]
+    queue-size <= 99 [
+      report 3
+    ]
+  )
+  report 4
+end
+
+to-report rl-green-age-bin
+  (ifelse
+    light-timer < 30 [
+      report 0
+    ]
+    light-timer < 100 [
+      report 1
+    ]
+    light-timer <= 200 [
+      report 2
+    ]
+  )
+  report 3
+end
+
+to-report rl-ns-queue
+  let pending-ns (length (item 0 pending-spawns)) + (length (item 2 pending-spawns))
+  report north-south-queue + pending-ns
+end
+
+to-report rl-ew-queue
+  let pending-ew (length (item 1 pending-spawns)) + (length (item 3 pending-spawns))
+  report east-west-queue + pending-ew
+end
+
+to-report rl-state
+  if light-phase = 2 [
+    report []
+  ]
+  
+  let ns-category rl-queue-bin rl-ns-queue
+  let ew-category rl-queue-bin rl-ew-queue
+  let age-category rl-green-age-bin
+  
+  report (list ns-category ew-category light-phase age-category)
+end
+
+to-report rl-q-value [state action]
+  let key (list state action)
+  report table:get-or-default q-table key 0
+end
+
+to-report rl-legal-actions
+  if light-phase = 2 [
+    report []
+  ]
+  
+  if light-timer < rl-min-green [
+    report [0]
+  ]
+  
+  if light-timer >= rl-max-green [
+    report [1]
+  ]
+  
+  report [0 1]
+end
+
+to-report rl-choose-action [state]
+  let actions rl-legal-actions
+  
+  if empty? actions [
+    report -1
+  ]
+  
+  if rl-training? and random-float 1 < rl-epsilon [
+    report one-of actions
+  ]
+  
+  let best-value max (map [a -> rl-q-value state a] actions)
+  
+  let best-actions filter [
+    a -> rl-q-value state a = best-value
+  ] actions
+  
+  if member? 0 best-actions [
+    report 0 
+  ]
+  
+  report first best-actions
+end
+
+to rl-update-q [state action reward next-state]
+  let old-value rl-q-value state action
+  let next-actions rl-legal-actions
+  let future-value 0
+  
+  if not empty? next-actions [
+    set future-value max (map [a -> rl-q-value next-state a] next-actions)
+  ]
+  
+  let target (reward + rl-discount-factor * future-value)
+  
+  let new-value (old-value + rl-learning-rate * (target - old-value))
+  
+  table:put q-table (list state action) new-value
+end
+
+to rl-collect-reward
+  set rl-interval-wait rl-interval-wait + total-system-queue
+end
+
+to update-q-controller
+  set light-timer light-timer + 1
+  
+  if light-phase = 2 [
+    if light-timer >= 1 and intersection-clear? [
+      set light-phase next-light-phase
+      set light-timer 0
+      update-light-colors
+      
+      set rl-next-decision-tick ticks + rl-decision-interval
+    ]
+    
+    stop
+  ]
+  
+  if ticks < rl-next-decision-tick [
+    stop
+  ]
+  
+  let state rl-state
+  
+  if rl-training? and rl-last-action != -1 [
+    let reward (0 - rl-interval-wait)
+    
+    rl-update-q rl-last-state rl-last-action reward state
+  ]
+  
+  let action rl-choose-action state
+  
+  set rl-last-state state
+  set rl-last-action action
+  set rl-interval-wait 0
+  
+  set rl-next-decision-tick ticks + rl-decision-interval
+  
+  if action = 1 [
+    switch-light-phase
+  ]
+end
+
+to rl-finish-episode
+  if rl-last-action = -1 [
+    stop
+  ]
+  
+  let reward (0 - rl-interval-wait)
+  
+  let old-value rl-q-value rl-last-state rl-last-action
+  
+  let new-value (old-value + rl-learning-rate * (reward - old-value))
+
+  table:put q-table (list rl-last-state rl-last-action) new-value
+
+  set rl-last-state []
+  set rl-last-action -1
+  set rl-interval-wait 0
+end
+
+to rl-reset-episode
+  ask vehicles [die]
+  
+  setup-lights
+  setup-spawner
+  
+  set total-wait-time 0
+  set completed-vehicles 0
+  set total-vehicles-generated 0
+  set total-arrival-requests 0
+
+  set queue-length-sum 0
+  set queue-samples 0
+  set max-queue-length 0
+  
+  set rl-last-state []
+  set rl-last-action -1
+  set rl-interval-wait 0
+  set rl-next-decision-tick 0
+
+  reset-ticks
+
+end
+
+to train-agent [episodes episode-length]
+  setup
+  
+  if strategy != "adaptive" [
+    user-message "Choose adaptive strategy first."
+    stop
+  ]
+  
+  set rl-training? true
+  set rl-epsilon 0.2
+  
+  repeat episodes [
+    set rl-episode-number rl-episode-number + 1
+    
+    rl-reset-episode
+    
+    random-seed (traffic-seed + rl-episode-number)
+    
+    repeat episode-length [go]
+    
+    rl-finish-episode
+    
+    let result (list rl-episode-number rl-epsilon average-waiting-time average-queue-length throughput completed-vehicles total-arrival-requests pending-vehicle-count)
+    
+    set rl-training-history lput result rl-training-history
+    print (word
+      "Episode " rl-episode-number
+      " | Epsilon: " precision rl-epsilon 3
+      " | Avg queue: " precision average-queue-length 2
+      " | Throughput: " precision throughput 2
+    )
+
+    set rl-epsilon max (list 0.02 (rl-epsilon * 0.95))
+    ]
+    
+    set rl-training? false
+    
+    print "Training completed!"
+    print (word "Q-table entries: "
+      table:length q-table)
+end
+
+to evaluate-agent [episode-length test-seed]
+  if strategy != "adaptive" [
+    user-message "Choose adaptive strategy first."
+    stop
+  ]
+  
+  rl-reset-episode
+  
+  random-seed test-seed
+  
+  set rl-training? false
+  set rl-epsilon 0
+  
+  repeat episode-length [go]
+
+  print "=== Q-Learning Evaluation ==="
+  print (word "Seed: " test-seed)
+  print (word "Completed: " completed-vehicles)
+  print (word "Average wait: " average-waiting-time)
+  print (word "Average queue: " average-queue-length)
+  print (word "Max queue: " max-queue-length)
+  print (word "Throughput: " throughput)
+  print (word "Unfinished: "
+    (total-arrival-requests - completed-vehicles))
+  print (word "Vehicle count error: "
+    vehicle-count-error)
+end

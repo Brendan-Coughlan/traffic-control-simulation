@@ -92,7 +92,7 @@ to update-light-colors
     light-phase = 2 [
       ;; North-South-East-West YELLOW
       ask traffic-lights [
-        set shape "yellow light"
+        set shape "red light"
       ]
     ]
   )

@@ -23,12 +23,16 @@ to spawn-vehicles
       set arrival-rate west-arrival-rate
     ]
     
-    if random-float 1 < arrival-rate [
-      let index position direction [0 90 180 270]
-      let queue item index pending-spawns
-      
-      set pending-spawns replace-item index pending-spawns (lput ticks queue)
-      set total-arrival-requests total-arrival-requests + 1
+    let index position direction [0 90 180 270]
+    
+    with-local-randomness [
+      random-seed (arrival-seed + ticks + 1009 + index)
+      if random-float 1 < arrival-rate [
+        let queue item index pending-spawns
+        
+        set pending-spawns replace-item index pending-spawns (lput ticks queue)
+        set total-arrival-requests total-arrival-requests + 1
+      ]
     ]
   ]
     

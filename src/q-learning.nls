@@ -238,6 +238,7 @@ to train-agent [episodes episode-length]
     rl-reset-episode
     
     random-seed (traffic-seed + rl-episode-number)
+    set arrival-seed (traffic-seed + rl-episode-number)
     
     repeat episode-length [go]
     
@@ -272,6 +273,7 @@ to evaluate-agent [episode-length test-seed]
   rl-reset-episode
   
   random-seed test-seed
+  set arrival-seed test-seed
   
   set rl-training? false
   set rl-epsilon 0

@@ -216,6 +216,7 @@ to rl-reset-episode
   set rl-last-action -1
   set rl-interval-wait 0
   set rl-next-decision-tick 0
+  set arrival-trace []
 
   reset-ticks
 
@@ -244,7 +245,7 @@ to train-agent [episodes episode-length]
     
     rl-finish-episode
     
-    let result (list rl-episode-number rl-epsilon average-waiting-time average-queue-length throughput completed-vehicles total-arrival-requests pending-vehicle-count)
+    let result (list rl-episode-number rl-epsilon average-waiting-time average-queue-length throughput completed-vehicles total-arrival-requests total-pending-vehicle-queue)
     
     set rl-training-history lput result rl-training-history
     print (word

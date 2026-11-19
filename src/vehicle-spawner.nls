@@ -32,6 +32,11 @@ to spawn-vehicles
         
         set pending-spawns replace-item index pending-spawns (lput ticks queue)
         set total-arrival-requests total-arrival-requests + 1
+        
+        if test-record-arrivals? [
+          set arrival-trace
+          lput (list ticks direction) arrival-trace
+        ]
       ]
     ]
   ]

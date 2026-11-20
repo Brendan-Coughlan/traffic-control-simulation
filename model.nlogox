@@ -125,38 +125,53 @@ end
 to-report northbound-queue
   report count vehicles with [
     stopped? and heading = 180 and ycor >= 12
-  ] + length (item 0 pending-spawns)
+  ]
 end
 
 
 to-report southbound-queue
   report count vehicles with [
     stopped? and heading = 0 and ycor <= -12
-  ] + length (item 2 pending-spawns)
+  ]
 end
 
 
 to-report eastbound-queue
   report count vehicles with [
     stopped? and heading = 90 and xcor <= -12
-  ] + length (item 1 pending-spawns)
+  ]
 end
 
 
 to-report westbound-queue
   report count vehicles with [
     stopped? and heading = 270 and xcor >= 12
-  ] + length (item 3 pending-spawns)
+  ]
 end
 
+to-report northbound-virtual-queue
+  report length (item 0 pending-spawns)
+end
+
+to-report southbound-virtual-queue
+  report length (item 2 pending-spawns)
+end
+
+to-report eastbound-virtual-queue
+  report length (item 1 pending-spawns)
+end
+
+to-report westbound-virtual-queue
+  report length (item 3 pending-spawns)
+end
 
 to-report north-south-queue
-  report northbound-queue + southbound-queue
+  report northbound-queue + southbound-queue + northbound-virtual-queue + southbound-virtual-queue
 end
 
 
 to-report east-west-queue
-  report eastbound-queue + westbound-queue
+  report eastbound-queue + westbound-queue + eastbound-virtual-queue + westbound-virtual-queue
 end
 
 to-report total-virtual-vehicle-queue
@@ -205,7 +220,7 @@ to-report vehicle-count-error
 end]]></code>
   <widgets>
     <view x="465" wrappingAllowedX="false" y="50" frameRate="30.0" minPycor="-64" height="520" showTickCounter="true" patchSize="4.0" fontSize="10" wrappingAllowedY="false" width="520" tickCounterLabel="ticks" maxPycor="64" updateMode="1" maxPxcor="64" minPxcor="-64"></view>
-    <chooser x="187" y="65" height="60" variable="strategy" current="0" width="250" display="strategy">
+    <chooser x="187" y="65" height="60" variable="strategy" current="1" width="250" display="strategy">
       <choice type="string" value="fixed"></choice>
       <choice type="string" value="adaptive"></choice>
     </chooser>

@@ -67,11 +67,19 @@ to-report rl-state
     report []
   ]
   
-  let ns-category rl-queue-bin north-south-queue
-  let ew-category rl-queue-bin east-west-queue
+  let north-category rl-queue-bin northbound-queue
+  let south-category rl-queue-bin southbound-queue
+  let east-category rl-queue-bin eastbound-queue
+  let west-category rl-queue-bin westbound-queue
+
+  let north-virtual-category rl-queue-bin northbound-virtual-queue
+  let south-virtual-category rl-queue-bin southbound-virtual-queue
+  let east-virtual-category rl-queue-bin eastbound-virtual-queue
+  let west-virtual-category rl-queue-bin westbound-virtual-queue
+
   let age-category rl-green-age-bin
   
-  report (list ns-category ew-category light-phase age-category)
+  report (list north-category south-category east-category west-category north-virtual-category south-virtual-category east-virtual-category west-virtual-category light-phase age-category)
 end
 
 to-report rl-q-value [state action]

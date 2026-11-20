@@ -122,28 +122,28 @@ to go
 end
 
 
-to-report northbound-queue
+to-report northbound-physical-queue
   report count vehicles with [
     stopped? and heading = 180 and ycor >= 12
   ]
 end
 
 
-to-report southbound-queue
+to-report southbound-physical-queue
   report count vehicles with [
     stopped? and heading = 0 and ycor <= -12
   ]
 end
 
 
-to-report eastbound-queue
+to-report eastbound-physical-queue
   report count vehicles with [
     stopped? and heading = 90 and xcor <= -12
   ]
 end
 
 
-to-report westbound-queue
+to-report westbound-physical-queue
   report count vehicles with [
     stopped? and heading = 270 and xcor >= 12
   ]
@@ -166,12 +166,12 @@ to-report westbound-virtual-queue
 end
 
 to-report north-south-queue
-  report northbound-queue + southbound-queue + northbound-virtual-queue + southbound-virtual-queue
+  report northbound-physical-queue + southbound-physical-queue + northbound-virtual-queue + southbound-virtual-queue
 end
 
 
 to-report east-west-queue
-  report eastbound-queue + westbound-queue + eastbound-virtual-queue + westbound-virtual-queue
+  report eastbound-physical-queue + westbound-physical-queue + eastbound-virtual-queue + westbound-virtual-queue
 end
 
 to-report total-virtual-vehicle-queue
@@ -220,7 +220,7 @@ to-report vehicle-count-error
 end]]></code>
   <widgets>
     <view x="465" wrappingAllowedX="false" y="50" frameRate="30.0" minPycor="-64" height="520" showTickCounter="true" patchSize="4.0" fontSize="10" wrappingAllowedY="false" width="520" tickCounterLabel="ticks" maxPycor="64" updateMode="1" maxPxcor="64" minPxcor="-64"></view>
-    <chooser x="187" y="65" height="60" variable="strategy" current="1" width="250" display="strategy">
+    <chooser x="187" y="65" height="60" variable="strategy" current="0" width="250" display="strategy">
       <choice type="string" value="fixed"></choice>
       <choice type="string" value="adaptive"></choice>
     </chooser>
@@ -234,17 +234,21 @@ end]]></code>
     <slider x="187" step="0.01" y="485" max="0.5" width="250" display="west-arrival-rate" height="50" min="0" direction="Horizontal" default="0.1" variable="west-arrival-rate" units="%"></slider>
     <slider x="187" step="1" y="180" max="1000" width="250" display="light-duration" height="50" min="0" direction="Horizontal" default="95.0" variable="light-duration"></slider>
     <slider x="187" step="1" y="128" max="10000" width="250" display="traffic-seed" height="50" min="0" direction="Horizontal" default="9001.0" variable="traffic-seed"></slider>
-    <monitor x="1080" precision="0" y="91" height="60" fontSize="11" width="150" display="Southbound Queue">southbound-queue</monitor>
-    <monitor x="1080" precision="0" y="161" height="60" fontSize="11" width="150" display="Eastbound Queue">eastbound-queue</monitor>
-    <monitor x="1080" precision="0" y="231" height="60" fontSize="11" width="150" display="Westbound Queue">westbound-queue</monitor>
-    <monitor x="1080" precision="0" y="463" height="60" fontSize="11" width="150" display="Total Arrival Requests">total-arrival-requests</monitor>
-    <monitor x="1080" precision="0" y="21" height="60" fontSize="11" width="150" display="Northbound Queue">northbound-queue</monitor>
-    <monitor x="1080" precision="0" y="529" height="60" fontSize="11" width="150" display="Completed Vehicles">completed-vehicles</monitor>
-    <monitor x="1080" precision="0" y="595" height="60" fontSize="11" width="150" display="Vehicle Count Error">vehicle-count-error</monitor>
-    <monitor x="1080" precision="0" y="370" height="60" fontSize="11" width="150" display="Total System Queue">total-system-queue</monitor>
+    <monitor x="1080" precision="0" y="21" height="60" fontSize="11" width="150" display="Northbound Physical Queue">northbound-physical-queue</monitor>
+    <monitor x="1080" precision="0" y="91" height="60" fontSize="11" width="150" display="Southbound Physical Queue">southbound-physical-queue</monitor>
+    <monitor x="1080" precision="0" y="161" height="60" fontSize="11" width="150" display="Eastbound Physical Queue">eastbound-physical-queue</monitor>
+    <monitor x="1080" precision="0" y="231" height="60" fontSize="11" width="150" display="Westbound Physical Queue">westbound-physical-queue</monitor>
+    <monitor x="1080" precision="0" y="301" height="60" fontSize="11" width="150" display="Northbound Virtual Queue">northbound-virtual-queue</monitor>
+    <monitor x="1080" precision="0" y="370" height="60" fontSize="11" width="150" display="Southbound Virtual Queue">southbound-virtual-queue</monitor>
+    <monitor x="1080" precision="0" y="440" height="60" fontSize="11" width="150" display="Eastbound Virtual Queue">eastbound-virtual-queue</monitor>
+    <monitor x="1080" precision="0" y="510" height="60" fontSize="11" width="150" display="Westbound Virtual Queue">westbound-virtual-queue</monitor>
+    <monitor x="1400" precision="0" y="463" height="60" fontSize="11" width="150" display="Total Arrival Requests">total-arrival-requests</monitor>
+    <monitor x="1400" precision="0" y="529" height="60" fontSize="11" width="150" display="Completed Vehicles">completed-vehicles</monitor>
+    <monitor x="1400" precision="0" y="595" height="60" fontSize="11" width="150" display="Vehicle Count Error">vehicle-count-error</monitor>
     <monitor x="1251" precision="17" y="165" height="60" fontSize="11" width="150" display="Throughput">throughput</monitor>
     <monitor x="1251" precision="17" y="93" height="60" fontSize="11" width="150" display="Max Queue">max-queue-length</monitor>
     <monitor x="1251" precision="10" y="236" height="60" fontSize="11" width="150" display="Average Waiting Time">average-waiting-time</monitor>
+    <monitor x="1325" precision="0" y="325" height="60" fontSize="11" width="150" display="Total System Queue">total-system-queue</monitor>
   </widgets>
   <info>## WHAT IS IT?
 

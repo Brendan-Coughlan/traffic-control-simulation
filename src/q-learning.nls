@@ -67,10 +67,10 @@ to-report rl-state
     report []
   ]
   
-  let north-category rl-queue-bin northbound-queue
-  let south-category rl-queue-bin southbound-queue
-  let east-category rl-queue-bin eastbound-queue
-  let west-category rl-queue-bin westbound-queue
+  let north-category rl-queue-bin northbound-physical-queue
+  let south-category rl-queue-bin southbound-physical-queue
+  let east-category rl-queue-bin eastbound-physical-queue
+  let west-category rl-queue-bin westbound-physical-queue
 
   let north-virtual-category rl-queue-bin northbound-virtual-queue
   let south-virtual-category rl-queue-bin southbound-virtual-queue

@@ -39,36 +39,36 @@ end
 
 to-report rl-green-age-bin
   (ifelse
-    light-timer < 30 [
+    light-timer <= 50 [
       report 0
     ]
-    light-timer < 100 [
+    light-timer <= 100 [
       report 1
     ]
     light-timer <= 200 [
       report 2
     ]
+    light-timer <= 300 [
+      report 3
+    ]
+    light-timer <= 400 [
+      report 4
+    ]
+    light-timer <= 500 [
+      report 5
+    ]
   )
-  report 3
+  report 6
 end
 
-to-report rl-ns-queue
-  let pending-ns (length (item 0 pending-spawns)) + (length (item 2 pending-spawns))
-  report north-south-queue + pending-ns
-end
-
-to-report rl-ew-queue
-  let pending-ew (length (item 1 pending-spawns)) + (length (item 3 pending-spawns))
-  report east-west-queue + pending-ew
-end
 
 to-report rl-state
   if light-phase = 2 [
     report []
   ]
   
-  let ns-category rl-queue-bin rl-ns-queue
-  let ew-category rl-queue-bin rl-ew-queue
+  let ns-category rl-queue-bin north-south-queue
+  let ew-category rl-queue-bin east-west-queue
   let age-category rl-green-age-bin
   
   report (list ns-category ew-category light-phase age-category)
@@ -245,7 +245,7 @@ to train-agent [episodes episode-length]
     
     rl-finish-episode
     
-    let result (list rl-episode-number rl-epsilon average-waiting-time average-queue-length throughput completed-vehicles total-arrival-requests total-pending-vehicle-queue)
+    let result (list rl-episode-number rl-epsilon average-waiting-time average-queue-length throughput completed-vehicles total-arrival-requests total-virtual-vehicle-queue)
     
     set rl-training-history lput result rl-training-history
     print (word

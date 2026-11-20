@@ -34,8 +34,7 @@ to spawn-vehicles
         set total-arrival-requests total-arrival-requests + 1
         
         if test-record-arrivals? [
-          set arrival-trace
-          lput (list ticks direction) arrival-trace
+          set arrival-trace lput (list ticks direction) arrival-trace
         ]
       ]
     ]

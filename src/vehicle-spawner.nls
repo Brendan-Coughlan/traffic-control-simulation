@@ -3,25 +3,51 @@ to setup-spawner
   set pending-spawns [[] [] [] []]
 end
 
+
+to setup-traffic-demand
+  if traffic-scenario = "balanced" [
+    set north-demand 1
+    set east-demand 1
+    set south-demand 1
+    set west-demand 1
+  ]
+
+  if traffic-scenario = "north-south-heavy" [
+    set north-demand 2
+    set east-demand 0.5
+    set south-demand 1.5
+    set west-demand 0.5
+  ]
+
+  if traffic-scenario = "east-west-heavy" [
+    set north-demand 0.5
+    set east-demand 2
+    set south-demand 0.5
+    set west-demand 1.5
+  ]
+end
+
+
 to spawn-vehicles  
   foreach [0 90 180 270] [direction ->
     let arrival-rate 0
     
     if direction = 0 [
-      set arrival-rate north-arrival-rate
+      set arrival-rate north-arrival-rate * north-demand
     ]
     
     if direction = 90 [
-      set arrival-rate east-arrival-rate
+      set arrival-rate east-arrival-rate * east-demand
     ]
 
     if direction = 180 [
-      set arrival-rate south-arrival-rate
+      set arrival-rate south-arrival-rate * south-demand
     ]
 
     if direction = 270 [
-      set arrival-rate west-arrival-rate
+      set arrival-rate west-arrival-rate * west-demand
     ]
+    set arrival-rate min (list 1 arrival-rate)
     
     let index position direction [0 90 180 270]
     
@@ -97,6 +123,7 @@ to spawn-vehicles
     ]
   ]
 end
+
 
 to remove-vehicles
   ask vehicles [

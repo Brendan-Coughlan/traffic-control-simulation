@@ -198,7 +198,8 @@ to-report rl-calculate-reward
   
   let imbalance-penalty abs(ns-queue - ew-queue) / (total-queue + 1)
 
-  let reward (0 - waiting-penalty) - (0.5 * average-queue) - (0.2 * imbalance-penalty)
+  ; let reward (0 - waiting-penalty) - (0.5 * average-queue) - (0.2 * imbalance-penalty)
+  let reward (0 - total-system-queue) / 10
   report reward
 end
 

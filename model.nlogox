@@ -56,6 +56,11 @@ globals [
   test-record-arrivals?
   test-results
   arrival-trace
+  
+  north-demand
+  east-demand
+  south-demand
+  west-demand
 ]
 
 vehicles-own [
@@ -94,6 +99,8 @@ to setup
 
   setup-roads
   setup-lights
+  
+  setup-traffic-demand
   setup-spawner
   
   setup-q-learning
@@ -227,18 +234,14 @@ to-report vehicle-count-error
 end]]></code>
   <widgets>
     <view x="465" wrappingAllowedX="false" y="50" frameRate="30.0" minPycor="-64" height="520" showTickCounter="true" patchSize="4.0" fontSize="10" wrappingAllowedY="false" width="520" tickCounterLabel="ticks" maxPycor="64" updateMode="1" maxPxcor="64" minPxcor="-64"></view>
-    <chooser x="187" y="65" height="60" variable="strategy" current="1" width="250" display="strategy">
-      <choice type="string" value="fixed"></choice>
-      <choice type="string" value="adaptive"></choice>
-    </chooser>
     <button x="85" y="65" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="Setup">setup</button>
     <button x="85" y="112" height="40" disableUntilTicks="true" forever="true" kind="Observer" width="55" display="Go">go</button>
     <monitor x="1080" precision="0" y="301" height="60" fontSize="11" width="150" display="Total Virtual Vehicle Queue">total-virtual-vehicle-queue</monitor>
     <monitor x="1251" precision="17" y="21" height="60" fontSize="11" width="150" display="Average Queue">average-queue-length</monitor>
-    <slider x="187" step="0.01" y="300" max="0.5" width="250" display="north-arrival-rate" height="50" min="0" direction="Horizontal" default="0.1" variable="north-arrival-rate" units="%"></slider>
-    <slider x="187" step="0.01" y="362" max="0.5" width="250" display="south-arrival-rate" height="50" min="0" direction="Horizontal" default="0.1" variable="south-arrival-rate" units="%"></slider>
-    <slider x="187" step="0.01" y="424" max="0.5" width="250" display="east-arrival-rate" height="50" min="0" direction="Horizontal" default="0.1" variable="east-arrival-rate" units="%"></slider>
-    <slider x="187" step="0.01" y="485" max="0.5" width="250" display="west-arrival-rate" height="50" min="0" direction="Horizontal" default="0.1" variable="west-arrival-rate" units="%"></slider>
+    <slider x="187" step="0.01" y="300" max="0.5" width="250" display="north-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="north-arrival-rate" units="%"></slider>
+    <slider x="187" step="0.01" y="362" max="0.5" width="250" display="south-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="south-arrival-rate" units="%"></slider>
+    <slider x="187" step="0.01" y="424" max="0.5" width="250" display="east-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="east-arrival-rate" units="%"></slider>
+    <slider x="187" step="0.01" y="485" max="0.5" width="250" display="west-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="west-arrival-rate" units="%"></slider>
     <slider x="187" step="1" y="180" max="1000" width="250" display="light-duration" height="50" min="0" direction="Horizontal" default="300.0" variable="light-duration"></slider>
     <slider x="187" step="1" y="128" max="10000" width="250" display="traffic-seed" height="50" min="0" direction="Horizontal" default="42.0" variable="traffic-seed"></slider>
     <monitor x="1080" precision="0" y="21" height="60" fontSize="11" width="150" display="Northbound Physical Queue">northbound-physical-queue</monitor>
@@ -256,6 +259,15 @@ end]]></code>
     <monitor x="1251" precision="17" y="93" height="60" fontSize="11" width="150" display="Max Queue">max-queue-length</monitor>
     <monitor x="1251" precision="10" y="236" height="60" fontSize="11" width="150" display="Average Waiting Time">average-waiting-time</monitor>
     <monitor x="1325" precision="0" y="325" height="60" fontSize="11" width="150" display="Total System Queue">total-system-queue</monitor>
+    <chooser x="187" y="65" height="60" variable="strategy" current="1" width="250" display="strategy">
+      <choice type="string" value="fixed"></choice>
+      <choice type="string" value="adaptive"></choice>
+    </chooser>
+    <chooser x="185" y="0" height="60" variable="traffic-scenario" current="0" width="274" display="traffic-scenario">
+      <choice type="string" value="balanced"></choice>
+      <choice type="string" value="north-south-heavy"></choice>
+      <choice type="string" value="east-west-heavy"></choice>
+    </chooser>
   </widgets>
   <info>## WHAT IS IT?
 

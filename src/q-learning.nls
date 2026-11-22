@@ -12,6 +12,9 @@ to setup-q-learning
   set rl-last-state []
   set rl-last-action -1
   set rl-interval-wait 0
+  set rl-interval-queue-sum 0
+  set rl-interval-samples 0
+  set rl-previous-completed completed-vehicles
   
   set rl-training? false
   set rl-next-decision-tick 0
@@ -58,7 +61,7 @@ to-report rl-green-age-bin
 end
 
 
-to-report rl-pressure-bin [pressure-difference]
+to-report rl-pressure-bin [pressure-difference-value]
   if pressure-difference <= -32 [
     report 0
   ]
@@ -113,6 +116,7 @@ to-report rl-q-value [state action]
   report table:get-or-default q-table key 0
 end
 
+
 to-report rl-legal-actions
   if light-phase = 2 [
     report []
@@ -128,6 +132,7 @@ to-report rl-legal-actions
   
   report [0 1]
 end
+
 
 to-report rl-choose-action [state]
   let actions rl-legal-actions
@@ -153,6 +158,7 @@ to-report rl-choose-action [state]
   report first best-actions
 end
 
+
 to rl-update-q [state action reward next-state]
   let old-value rl-q-value state action
   let next-actions rl-legal-actions
@@ -169,11 +175,36 @@ to rl-update-q [state action reward next-state]
   table:put q-table (list state action) new-value
 end
 
+
 to rl-collect-reward
-  set rl-interval-wait rl-interval-wait + total-system-queue
+  let current-queue total-system-queue
+  set rl-interval-wait rl-interval-wait + current-queue
+  set rl-interval-queue-sum rl-interval-queue-sum + current-queue
+  set rl-interval-samples rl-interval-samples + 1
 end
 
+
+to-report rl-calculate-reward
+  let waiting-penalty rl-interval-wait
+
+  let average-queue 0
+  if rl-interval-samples > 0 [
+    set average-queue rl-interval-queue-sum / rl-interval-samples
+  ]
+  
+  let ns-queue north-south-queue
+  let ew-queue east-west-queue
+  let total-queue ns-queue + ew-queue
+  
+  let imbalance-penalty abs(ns-queue - ew-queue) / (total-queue + 1)
+
+  let reward (0 - waiting-penalty) - (0.5 * average-queue) - (0.2 * imbalance-penalty)
+  report reward
+end
+
+
 to update-q-controller
+  let reward rl-calculate-reward
   set light-timer light-timer + 1
   
   if light-phase = 2 [
@@ -195,7 +226,7 @@ to update-q-controller
   let state rl-state
   
   if rl-training? and rl-last-action != -1 [
-    let reward (0 - rl-interval-wait)
+    set reward rl-calculate-reward
     
     rl-update-q rl-last-state rl-last-action reward state
   ]
@@ -205,6 +236,8 @@ to update-q-controller
   set rl-last-state state
   set rl-last-action action
   set rl-interval-wait 0
+  set rl-interval-queue-sum 0
+  set rl-interval-samples 0
   
   set rl-next-decision-tick ticks + rl-decision-interval
   
@@ -213,12 +246,13 @@ to update-q-controller
   ]
 end
 
+
 to rl-finish-episode
   if rl-last-action = -1 [
     stop
   ]
   
-  let reward (0 - rl-interval-wait)
+  let reward rl-calculate-reward
   
   let old-value rl-q-value rl-last-state rl-last-action
   
@@ -229,6 +263,8 @@ to rl-finish-episode
   set rl-last-state []
   set rl-last-action -1
   set rl-interval-wait 0
+  set rl-interval-queue-sum 0
+  set rl-interval-samples 0
 end
 
 to rl-reset-episode
@@ -249,12 +285,14 @@ to rl-reset-episode
   set rl-last-state []
   set rl-last-action -1
   set rl-interval-wait 0
+  set rl-interval-queue-sum 0
+  set rl-interval-samples 0
   set rl-next-decision-tick 0
   set arrival-trace []
 
   reset-ticks
-
 end
+
 
 to train-agent [episodes episode-length]
   setup

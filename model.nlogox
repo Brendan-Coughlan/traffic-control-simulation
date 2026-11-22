@@ -182,6 +182,10 @@ to-report total-system-queue
   report north-south-queue + east-west-queue
 end
 
+to-report pressure-difference
+  report north-south-queue - east-west-queue
+end
+
 to-report average-waiting-time
   if completed-vehicles = 0 [
     report 0

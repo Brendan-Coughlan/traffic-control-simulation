@@ -19,45 +19,70 @@ to setup-q-learning
   set rl-training-history []
 end
 
+
 to-report rl-queue-bin [queue-size]
-  (ifelse
-    queue-size = 0 [
-      report 0
-    ]
-    queue-size <= 4 [
-      report 1
-    ]
-    queue-size <= 19 [
-      report 2
-    ]
-    queue-size <= 99 [
-      report 3
-    ]
-  )
-  report 4
+  report min (list 10 (floor (ln (queue-size + 1) / ln 2)))
 end
 
+
 to-report rl-green-age-bin
-  (ifelse
-    light-timer <= 50 [
-      report 0
-    ]
-    light-timer <= 100 [
-      report 1
-    ]
-    light-timer <= 200 [
-      report 2
-    ]
-    light-timer <= 300 [
-      report 3
-    ]
-    light-timer <= 400 [
-      report 4
-    ]
-    light-timer <= 500 [
-      report 5
-    ]
-  )
+  if light-timer >= rl-max-green [
+    report 7
+  ]
+
+  if light-timer < rl-min-green [
+    report 0
+  ]
+
+  if light-timer <= 49 [
+    report 1
+  ]
+
+  if light-timer <= 99 [
+    report 2
+  ]
+
+  if light-timer <= 199 [
+    report 3
+  ]
+
+  if light-timer <= 299 [
+    report 4
+  ]
+
+  if light-timer <= 449 [
+    report 5
+  ]
+
+  report 6
+end
+
+
+to-report rl-pressure-bin [pressure-difference]
+  if pressure-difference <= -32 [
+    report 0
+  ]
+
+  if pressure-difference <= -8 [
+    report 1
+  ]
+
+  if pressure-difference < 0 [
+    report 2
+  ]
+
+  if pressure-difference = 0 [
+    report 3
+  ]
+
+  if pressure-difference < 8 [
+    report 4
+  ]
+
+  if pressure-difference < 32 [
+    report 5
+  ]
+
   report 6
 end
 
@@ -78,8 +103,9 @@ to-report rl-state
   let west-virtual-category rl-queue-bin westbound-virtual-queue
 
   let age-category rl-green-age-bin
-  
-  report (list north-category south-category east-category west-category north-virtual-category south-virtual-category east-virtual-category west-virtual-category light-phase age-category)
+  let pressure-category rl-pressure-bin pressure-difference
+
+  report (list north-category south-category east-category west-category north-virtual-category south-virtual-category east-virtual-category west-virtual-category light-phase age-category pressure-category)
 end
 
 to-report rl-q-value [state action]

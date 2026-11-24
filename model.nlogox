@@ -56,7 +56,8 @@ globals [
   rl-training-history
   
   test-record-arrivals?
-  test-results
+  benchmark-results
+  hyperparameter-results
   arrival-trace
   
   north-demand
@@ -87,7 +88,8 @@ to setup
   set arrival-seed traffic-seed
   
   set test-record-arrivals? false
-  set test-results []
+  set benchmark-results []
+  set hyperparameter-results []
   set arrival-trace []
   
   set total-wait-time 0
@@ -261,7 +263,7 @@ end]]></code>
     <monitor x="1251" precision="17" y="93" height="60" fontSize="11" width="150" display="Max Queue">max-queue-length</monitor>
     <monitor x="1251" precision="10" y="236" height="60" fontSize="11" width="150" display="Average Waiting Time">average-waiting-time</monitor>
     <monitor x="1325" precision="0" y="325" height="60" fontSize="11" width="150" display="Total System Queue">total-system-queue</monitor>
-    <chooser x="187" y="65" height="60" variable="strategy" current="0" width="250" display="strategy">
+    <chooser x="187" y="65" height="60" variable="strategy" current="1" width="250" display="strategy">
       <choice type="string" value="fixed"></choice>
       <choice type="string" value="adaptive"></choice>
     </chooser>

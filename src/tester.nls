@@ -10,6 +10,11 @@ to-report rl-test-configurations
 end
 
 
+to-report fixed-time-configurations
+  report [30 60 120 180 240 300 360 420 480]
+end
+
+
 to-report test-one [controller test-seed episode-length]
   set strategy controller
   
@@ -51,7 +56,7 @@ to run-benchmark [episode-length seeds]
     stop
   ]
 
-  set test-results []
+  set benchmark-results []
   set test-record-arrivals? true
 
   foreach seeds [test-seed ->
@@ -68,21 +73,21 @@ to run-benchmark [episode-length seeds]
     let same-arrivals? (fixed-arrivals = arrival-trace)
 
     ;; Add validation result to each record
-    set test-results lput
+    set benchmark-results lput
       (lput same-arrivals? fixed-result)
-      test-results
+      benchmark-results
 
-    set test-results lput
+    set benchmark-results lput
       (lput same-arrivals? adaptive-result)
-      test-results
+      benchmark-results
 
     print (word
       "Seed " test-seed
       " | Matched arrivals: " same-arrivals?
       " | Fixed throughput: "
-      precision (item 7 fixed-result) 2
+      precision (item 8 fixed-result) 2
       " | Adaptive throughput: "
-      precision (item 7 adaptive-result) 2
+      precision (item 8 adaptive-result) 2
     )
 
     if not same-arrivals? [
@@ -96,13 +101,13 @@ to run-benchmark [episode-length seeds]
 
   print "Benchmark completed!"
   print (word "Results recorded: "
-    length test-results)
+    length benchmark-results)
 
 end
 
 
 to run-hyperparameter-tests [episodes episode-length seeds]
-  set test-results []
+  set hyperparameter-results []
 
   let configurations rl-test-configurations
 
@@ -139,7 +144,7 @@ to run-hyperparameter-tests [episodes episode-length seeds]
         test-one "fixed" test-seed episode-length
 
       ;; Store configuration and test results
-      set test-results lput
+      set hyperparameter-results lput
         (sentence
       (list
         config-name
@@ -152,9 +157,9 @@ to run-hyperparameter-tests [episodes episode-length seeds]
           )
           adaptive-result
         )
-        test-results
+        hyperparameter-results
 
-      set test-results lput
+      set hyperparameter-results lput
         (sentence
           (list
             config-name
@@ -167,7 +172,7 @@ to run-hyperparameter-tests [episodes episode-length seeds]
           )
           fixed-result
         )
-        test-results
+        hyperparameter-results
 
     ]
 
@@ -176,18 +181,25 @@ to run-hyperparameter-tests [episodes episode-length seeds]
   print "Hyperparameter experiments completed!"
 
   print (word
-    "Total records: " length test-results
+    "Total records: " length hyperparameter-results
   )
 end
 
 
+to-report csv-row [row]
+  report reduce
+    [[a b] -> (word a "," b)]
+    row
+end
+
+
 to export-benchmark
-  if empty? test-results [
+  if empty? benchmark-results [
     user-message "No benchmark results to export."
     stop
   ]
 
-  let filename "rl-experiment-results.csv"
+  let filename "rl-benchmark-results.csv"
 
   if file-exists? filename [
     file-delete filename
@@ -195,27 +207,47 @@ to export-benchmark
 
   file-open filename
 
-  file-print
-    "config,episodes,learning-rate,gamma,initial-epsilon,min-epsilon,epsilon-decay,controller,seed,arrivals,completed,cumulative-wait,avg-wait,avg-queue,max-queue,throughput,unfinished,count-error"
+ file-print "controller,seed,arrivals,completed,cumulative-wait,avg-wait,avg-queue,max-queue,throughput,unfinished,count-error,matched-arrivals"
 
-  foreach test-results [row ->
-    let csv-line ""
-
-    foreach row [value ->
-      ifelse csv-line = "" [
-        set csv-line (word value)
-      ] [
-        set csv-line (word csv-line "," value)
-      ]
-    ]
-
-    file-print csv-line
+  foreach benchmark-results [row ->
+    file-print csv-row row
   ]
 
   file-close
 
   print (word
-    "Exported " length test-results
+    "Exported " length benchmark-results
     " records to " filename
+  )
+end
+
+
+to export-hyperparameter-results
+  if empty? hyperparameter-results [
+    user-message "No hyperparameter results to export."
+    stop
+  ]
+
+  let filename "rl-hyperparameter-results.csv"
+
+  if file-exists? filename [
+    file-delete filename
+  ]
+
+  file-open filename
+
+  file-print "config,episodes,learning-rate,gamma,initial-epsilon,min-epsilon,epsilon-decay,controller,seed,arrivals,completed,cumulative-wait,avg-wait,avg-queue,max-queue,throughput,unfinished,count-error"
+
+  foreach hyperparameter-results [row ->
+    file-print csv-row row
+  ]
+
+  file-close
+
+  print (word
+    "Exported "
+    length hyperparameter-results
+    " hyperparameter records to "
+    filename
   )
 end

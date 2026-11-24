@@ -270,6 +270,7 @@ to rl-finish-episode
   set rl-interval-samples 0
 end
 
+
 to rl-reset-episode
   ask vehicles [die]
   
@@ -290,6 +291,7 @@ to rl-reset-episode
   set rl-interval-wait 0
   set rl-interval-queue-sum 0
   set rl-interval-samples 0
+  set rl-previous-completed completed-vehicles
   set rl-next-decision-tick 0
   set arrival-trace []
 
@@ -300,10 +302,7 @@ end
 to train-agent-config [episodes episode-length learning-rate discount-factor initial-epsilon min-epsilon epsilon-decay]
   setup
   
-  if strategy != "adaptive" [
-    user-message "Choose adaptive strategy first."
-    stop
-  ]
+  set strategy "adaptive"
   
   set rl-learning-rate learning-rate
   set rl-discount-factor discount-factor
@@ -324,6 +323,8 @@ to train-agent-config [episodes episode-length learning-rate discount-factor ini
     repeat episode-length [
       go
     ]
+    
+    rl-finish-episode
     
     let result (list
       rl-episode-number

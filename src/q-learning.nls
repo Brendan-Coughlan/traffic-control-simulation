@@ -3,7 +3,7 @@ to setup-q-learning
   
   set rl-learning-rate 0.1
   set rl-discount-factor 0.95
-  set rl-epsilon 0.5
+  set rl-epsilon 1
   set rl-min-epsilon 0.02
   set rl-epsilon-decay 0.99
   
@@ -358,7 +358,7 @@ to train-agent [episodes episode-length]
   ]
   
   set rl-training? true
-  set rl-epsilon 0.5
+  set rl-epsilon 1
   
   repeat episodes [
     set rl-episode-number rl-episode-number + 1

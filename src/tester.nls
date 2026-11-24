@@ -11,7 +11,7 @@ end
 
 
 to-report fixed-time-configurations
-  report [30 60 120 180 240 300 360 420 480]
+  report [30 40 50 60 70 80 90 100 110 120]
 end
 
 
@@ -136,12 +136,11 @@ to run-hyperparameter-tests [episodes episode-length seeds]
 
     ;; Evaluate on identical test seeds
     foreach seeds [test-seed ->
-
       let adaptive-result
         test-one "adaptive" test-seed episode-length 0
 
       let fixed-result
-        test-one "fixed" test-seed episode-length
+        test-one "fixed" test-seed episode-length selected-fixed-duration
 
       ;; Store configuration and test results
       set hyperparameter-results lput

@@ -15,7 +15,7 @@ to-report fixed-time-configurations
 end
 
 
-to-report test-one [controller test-seed episode-length]
+to-report test-one [controller test-seed episode-length fixed-duration]
   set strategy controller
   
   set arrival-seed test-seed
@@ -27,7 +27,7 @@ to-report test-one [controller test-seed episode-length]
   set rl-epsilon 0
 
   if controller = "fixed" [
-    set light-duration 300
+    set light-duration fixed-duration
   ]
 
   repeat episode-length [
@@ -61,13 +61,13 @@ to run-benchmark [episode-length seeds]
 
   foreach seeds [test-seed ->
     ;; Run fixed-time controller
-    let fixed-result test-one "fixed" test-seed episode-length
+    let fixed-result test-one "fixed" test-seed episode-length selected-fixed-duration
 
     ;; Remember the entire fixed-time arrival sequence
     let fixed-arrivals arrival-trace
 
     ;; Run adaptive controller
-    let adaptive-result test-one "adaptive" test-seed episode-length
+    let adaptive-result test-one "adaptive" test-seed episode-length 0
 
     ;; Verify that generated arrivals match exactly
     let same-arrivals? (fixed-arrivals = arrival-trace)
@@ -138,7 +138,7 @@ to run-hyperparameter-tests [episodes episode-length seeds]
     foreach seeds [test-seed ->
 
       let adaptive-result
-        test-one "adaptive" test-seed episode-length
+        test-one "adaptive" test-seed episode-length 0
 
       let fixed-result
         test-one "fixed" test-seed episode-length
@@ -182,6 +182,51 @@ to run-hyperparameter-tests [episodes episode-length seeds]
 
   print (word
     "Total records: " length hyperparameter-results
+  )
+end
+
+
+to run-fixed-time-calibration [episode-length seeds]
+  set fixed-time-results []
+
+  let configurations fixed-time-configurations
+
+  foreach configurations [duration ->
+    print (word
+      "Testing fixed-time duration: "
+      duration
+    )
+
+    foreach seeds [test-seed ->
+      let result
+        test-one "fixed" test-seed episode-length duration
+
+      ;; Store duration alongside test results
+      set fixed-time-results lput
+        (fput duration result)
+        fixed-time-results
+    ]
+
+    ;; Calculate average waiting time for this duration
+    let duration-results
+      filter [row -> item 0 row = duration]
+      fixed-time-results
+
+    let average-wait
+      mean (map [row -> item 6 row] duration-results)
+
+    print (word
+      "Duration: " duration
+      " | Average waiting time: "
+      precision average-wait 2
+    )
+  ]
+
+  print "Fixed-time calibration completed!"
+
+  print (word
+    "Total records: "
+    length fixed-time-results
   )
 end
 
@@ -248,6 +293,38 @@ to export-hyperparameter-results
     "Exported "
     length hyperparameter-results
     " hyperparameter records to "
+    filename
+  )
+end
+
+
+to export-fixed-time-calibration
+  if empty? fixed-time-results [
+    user-message "No fixed-time calibration results to export."
+    stop
+  ]
+
+  let filename "rl-fixed-time-calibration.csv"
+
+  if file-exists? filename [
+    file-delete filename
+  ]
+
+  file-open filename
+
+  file-print
+    "fixed-duration,controller,seed,arrivals,completed,cumulative-wait,avg-wait,avg-queue,max-queue,throughput,unfinished,count-error"
+
+  foreach fixed-time-results [row ->
+    file-print csv-row row
+  ]
+
+  file-close
+
+  print (word
+    "Exported "
+    length fixed-time-results
+    " records to "
     filename
   )
 end

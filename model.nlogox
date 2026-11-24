@@ -59,6 +59,8 @@ globals [
   benchmark-results
   hyperparameter-results
   arrival-trace
+  fixed-time-results
+  selected-fixed-duration
   
   north-demand
   east-demand

@@ -36,6 +36,8 @@ globals [
   rl-learning-rate
   rl-discount-factor
   rl-epsilon
+  rl-min-epsilon
+  rl-epsilon-decay
   rl-decision-interval
   rl-min-green
   rl-max-green
@@ -263,7 +265,7 @@ end]]></code>
       <choice type="string" value="fixed"></choice>
       <choice type="string" value="adaptive"></choice>
     </chooser>
-    <chooser x="185" y="0" height="60" variable="traffic-scenario" current="0" width="274" display="traffic-scenario">
+    <chooser x="185" y="0" height="60" variable="traffic-scenario" current="2" width="274" display="traffic-scenario">
       <choice type="string" value="balanced"></choice>
       <choice type="string" value="north-south-heavy"></choice>
       <choice type="string" value="east-west-heavy"></choice>

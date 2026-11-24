@@ -3,7 +3,9 @@ to setup-q-learning
   
   set rl-learning-rate 0.1
   set rl-discount-factor 0.95
-  set rl-epsilon 0.2
+  set rl-epsilon 0.5
+  set rl-min-epsilon 0.02
+  set rl-epsilon-decay 0.99
   
   set rl-decision-interval 10
   set rl-min-green 20
@@ -304,7 +306,7 @@ to train-agent [episodes episode-length]
   ]
   
   set rl-training? true
-  set rl-epsilon 0.2
+  set rl-epsilon 0.5
   
   repeat episodes [
     set rl-episode-number rl-episode-number + 1
@@ -328,7 +330,7 @@ to train-agent [episodes episode-length]
       " | Throughput: " precision throughput 2
     )
 
-    set rl-epsilon max (list 0.02 (rl-epsilon * 0.95))
+    set rl-epsilon max (list rl-min-epsilon (rl-epsilon * rl-epsilon-decay))
     ]
     
     set rl-training? false

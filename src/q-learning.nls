@@ -297,6 +297,57 @@ to rl-reset-episode
 end
 
 
+to train-agent-config [episodes episode-length learning-rate discount-factor initial-epsilon min-epsilon epsilon-decay]
+  setup
+  
+  if strategy != "adaptive" [
+    user-message "Choose adaptive strategy first."
+    stop
+  ]
+  
+  set rl-learning-rate learning-rate
+  set rl-discount-factor discount-factor
+  set rl-epsilon initial-epsilon
+  set rl-min-epsilon min-epsilon
+  set rl-epsilon-decay epsilon-decay
+
+  set rl-training? true
+  
+  repeat episodes [
+    set rl-episode-number rl-episode-number + 1
+
+    rl-reset-episode
+
+    random-seed (traffic-seed + rl-episode-number)
+    set arrival-seed (traffic-seed + rl-episode-number)
+
+    repeat episode-length [
+      go
+    ]
+    
+    let result (list
+      rl-episode-number
+      rl-epsilon
+      average-waiting-time
+      average-queue-length
+      throughput
+    )
+    
+    set rl-training-history lput result rl-training-history
+    print (word
+      "Episode " rl-episode-number
+      " | Epsilon: " precision rl-epsilon 3
+      " | Avg queue: " precision average-queue-length 2
+      " | Throughput: " precision throughput 2
+    )
+    
+    set rl-epsilon max (list rl-min-epsilon (rl-epsilon * rl-epsilon-decay))
+  ]
+
+set rl-training? false  
+end
+
+
 to train-agent [episodes episode-length]
   setup
   

@@ -1,9 +1,22 @@
+to-report rl-test-configurations
+  report [
+    ["baseline" 0.1 0.95 1.0 0.02 0.9944]
+    ["low-alpha" 0.05 0.95 1.0 0.02 0.9944]
+    ["high-alpha" 0.2 0.95 1.0 0.02 0.9944]
+    ["low-gamma" 0.1 0.90 1.0 0.02 0.9944]
+    ["high-gamma" 0.1 0.99 1.0 0.02 0.9944]
+    ["low-exploration" 0.1 0.95 0.5 0.02 0.9944]
+  ]
+end
+
+
 to-report test-one [controller test-seed episode-length]
   set strategy controller
   
-  rl-reset-episode
   set arrival-seed test-seed
   random-seed test-seed
+  
+  rl-reset-episode
   
   set rl-training? false
   set rl-epsilon 0
@@ -21,10 +34,12 @@ to-report test-one [controller test-seed episode-length]
     test-seed
     total-arrival-requests
     completed-vehicles
+    total-wait-time
     average-waiting-time
     average-queue-length
     max-queue-length
     throughput
+    (total-arrival-requests - completed-vehicles)
     vehicle-count-error
   )
 end
@@ -86,34 +101,109 @@ to run-benchmark [episode-length seeds]
 end
 
 
+to run-hyperparameter-tests [episodes episode-length seeds]
+  set test-results []
+
+  let configurations rl-test-configurations
+
+  foreach configurations [config ->
+
+    let config-name item 0 config
+    let alpha item 1 config
+    let gamma item 2 config
+    let initial-epsilon item 3 config
+    let min-epsilon item 4 config
+    let epsilon-decay item 5 config
+
+    print (word
+      "Training configuration: " config-name
+    )
+
+    ;; Train a fresh agent for this configuration
+    train-agent-config
+      episodes
+      episode-length
+      alpha
+      gamma
+      initial-epsilon
+      min-epsilon
+      epsilon-decay
+
+    ;; Evaluate on identical test seeds
+    foreach seeds [test-seed ->
+
+      let adaptive-result
+        test-one "adaptive" test-seed episode-length
+
+      let fixed-result
+        test-one "fixed" test-seed episode-length
+
+      ;; Store configuration and test results
+      set test-results lput
+        (sentence
+      (list
+        config-name
+            episodes
+            alpha
+            gamma
+            initial-epsilon
+            min-epsilon
+            epsilon-decay
+          )
+          adaptive-result
+        )
+        test-results
+
+      set test-results lput
+        (sentence
+          (list
+            config-name
+            episodes
+            alpha
+            gamma
+            initial-epsilon
+            min-epsilon
+            epsilon-decay
+          )
+          fixed-result
+        )
+        test-results
+
+    ]
+
+  ]
+
+  print "Hyperparameter experiments completed!"
+
+  print (word
+    "Total records: " length test-results
+  )
+end
+
+
 to export-benchmark
   if empty? test-results [
     user-message "No benchmark results to export."
     stop
   ]
 
-  let filename "benchmark-results.csv"
+  let filename "rl-experiment-results.csv"
 
-  ;; Replace the previous benchmark file
   if file-exists? filename [
     file-delete filename
   ]
 
   file-open filename
 
-  file-print (word
-    "controller,seed,arrivals,completed,"
-    "avg_wait,avg_queue,max_queue,"
-    "throughput,unfinished,cumulative_wait,"
-    "count_error,matched_arrivals"
-  )
+  file-print
+    "config,episodes,learning-rate,gamma,initial-epsilon,min-epsilon,epsilon-decay,controller,seed,arrivals,completed,cumulative-wait,avg-wait,avg-queue,max-queue,throughput,unfinished,count-error"
 
   foreach test-results [row ->
     let csv-line ""
 
     foreach row [value ->
       ifelse csv-line = "" [
-        set csv-line (word "" value)
+        set csv-line (word value)
       ] [
         set csv-line (word csv-line "," value)
       ]
@@ -123,7 +213,9 @@ to export-benchmark
   ]
 
   file-close
-  print (word "Results exported to " filename)
 
+  print (word
+    "Exported " length test-results
+    " records to " filename
+  )
 end
-

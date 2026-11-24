@@ -261,11 +261,11 @@ end]]></code>
     <monitor x="1251" precision="17" y="93" height="60" fontSize="11" width="150" display="Max Queue">max-queue-length</monitor>
     <monitor x="1251" precision="10" y="236" height="60" fontSize="11" width="150" display="Average Waiting Time">average-waiting-time</monitor>
     <monitor x="1325" precision="0" y="325" height="60" fontSize="11" width="150" display="Total System Queue">total-system-queue</monitor>
-    <chooser x="187" y="65" height="60" variable="strategy" current="1" width="250" display="strategy">
+    <chooser x="187" y="65" height="60" variable="strategy" current="0" width="250" display="strategy">
       <choice type="string" value="fixed"></choice>
       <choice type="string" value="adaptive"></choice>
     </chooser>
-    <chooser x="185" y="0" height="60" variable="traffic-scenario" current="2" width="274" display="traffic-scenario">
+    <chooser x="185" y="0" height="60" variable="traffic-scenario" current="0" width="274" display="traffic-scenario">
       <choice type="string" value="balanced"></choice>
       <choice type="string" value="north-south-heavy"></choice>
       <choice type="string" value="east-west-heavy"></choice>

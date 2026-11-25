@@ -248,7 +248,7 @@ end]]></code>
     <slider x="187" step="0.01" y="362" max="0.5" width="250" display="south-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="south-arrival-rate" units="%"></slider>
     <slider x="187" step="0.01" y="424" max="0.5" width="250" display="east-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="east-arrival-rate" units="%"></slider>
     <slider x="187" step="0.01" y="485" max="0.5" width="250" display="west-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="west-arrival-rate" units="%"></slider>
-    <slider x="187" step="1" y="180" max="1000" width="250" display="light-duration" height="50" min="0" direction="Horizontal" default="40.0" variable="light-duration"></slider>
+    <slider x="187" step="1" y="180" max="1000" width="250" display="light-duration" height="50" min="0" direction="Horizontal" default="0.0" variable="light-duration"></slider>
     <slider x="187" step="1" y="128" max="10000" width="250" display="traffic-seed" height="50" min="0" direction="Horizontal" default="42.0" variable="traffic-seed"></slider>
     <monitor x="1080" precision="0" y="21" height="60" fontSize="11" width="150" display="Northbound Physical Queue">northbound-physical-queue</monitor>
     <monitor x="1080" precision="0" y="91" height="60" fontSize="11" width="150" display="Southbound Physical Queue">southbound-physical-queue</monitor>

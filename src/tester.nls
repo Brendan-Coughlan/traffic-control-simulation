@@ -112,7 +112,8 @@ to run-hyperparameter-tests [episodes episode-length seeds]
   let configurations rl-test-configurations
 
   foreach configurations [config ->
-    set q-table table:make
+    setup-q-learning
+    rl-reset-episode
     
     let config-name item 0 config
     let alpha item 1 config

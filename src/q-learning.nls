@@ -300,8 +300,6 @@ end
 
 
 to train-agent-config [episodes episode-length learning-rate discount-factor initial-epsilon min-epsilon epsilon-decay]
-  setup
-  
   set strategy "adaptive"
   
   set rl-learning-rate learning-rate
@@ -350,12 +348,7 @@ end
 
 
 to train-agent [episodes episode-length]
-  setup
-  
-  if strategy != "adaptive" [
-    user-message "Choose adaptive strategy first."
-    stop
-  ]
+  set strategy "adaptive"
   
   set rl-training? true
   set rl-epsilon 1

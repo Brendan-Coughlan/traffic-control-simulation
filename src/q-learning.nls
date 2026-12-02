@@ -22,6 +22,7 @@ to setup-q-learning
   set rl-next-decision-tick 0
   set rl-episode-number 0
   set rl-training-history []
+  set rl-reward-history []
 end
 
 
@@ -64,27 +65,27 @@ end
 
 
 to-report rl-pressure-bin [pressure-difference-value]
-  if pressure-difference <= -32 [
+  if pressure-difference-value <= -32 [
     report 0
   ]
 
-  if pressure-difference <= -8 [
+  if pressure-difference-value <= -8 [
     report 1
   ]
 
-  if pressure-difference < 0 [
+  if pressure-difference-value < 0 [
     report 2
   ]
 
-  if pressure-difference = 0 [
+  if pressure-difference-value = 0 [
     report 3
   ]
 
-  if pressure-difference < 8 [
+  if pressure-difference-value < 8 [
     report 4
   ]
 
-  if pressure-difference < 32 [
+  if pressure-difference-value < 32 [
     report 5
   ]
 
@@ -200,8 +201,11 @@ to-report rl-calculate-reward
   
   let imbalance-penalty abs(ns-queue - ew-queue) / (total-queue + 1)
 
-  ; let reward (0 - waiting-penalty) - (0.5 * average-queue) - (0.2 * imbalance-penalty)
-  let reward (0 - total-system-queue) / 10
+  let reward (0 - waiting-penalty) - (0.5 * average-queue) - (0.2 * imbalance-penalty)
+  ; let reward (0 - total-system-queue) / 10
+  
+  set rl-episode-reward rl-episode-reward + reward
+  
   report reward
 end
 
@@ -262,12 +266,17 @@ to rl-finish-episode
   let new-value (old-value + rl-learning-rate * (reward - old-value))
 
   table:put q-table (list rl-last-state rl-last-action) new-value
+  
+  set rl-reward-history lput
+  (list rl-episode-number rl-episode-reward)
+  rl-reward-history
 
   set rl-last-state []
   set rl-last-action -1
   set rl-interval-wait 0
   set rl-interval-queue-sum 0
   set rl-interval-samples 0
+  set rl-episode-reward 0
 end
 
 

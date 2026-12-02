@@ -65,6 +65,12 @@ globals [
   east-demand
   south-demand
   west-demand
+  
+  arrival-schedule
+  use-arrival-schedule?
+  
+  rl-episode-reward
+  rl-reward-history
 ]
 
 vehicles-own [
@@ -101,6 +107,9 @@ to setup
   set queue-length-sum 0
   set queue-samples 0
   set max-queue-length 0
+  
+  set arrival-schedule []
+  set use-arrival-schedule? false
 
   setup-roads
   setup-lights
@@ -236,44 +245,89 @@ to-report vehicle-count-error
     (total-virtual-vehicle-queue +
      count vehicles +
      completed-vehicles)
-end]]></code>
+end
+
+to plot-training-history
+  foreach rl-training-history [episode ->
+    
+    let episode-number item 0 episode
+    let epsilon-value item 1 episode
+    let waiting-value item 2 episode
+    let queue-value item 3 episode
+
+    set-current-plot "Average Waiting Time per Episode"
+    plotxy episode-number waiting-value
+
+    set-current-plot "Average Queue per Episode"
+    plotxy episode-number queue-value
+
+    set-current-plot "Epsilon per Episode"
+    plotxy episode-number epsilon-value
+  ]
+end
+
+]]></code>
   <widgets>
     <view x="465" wrappingAllowedX="false" y="50" frameRate="30.0" minPycor="-64" height="520" showTickCounter="true" patchSize="4.0" fontSize="10" wrappingAllowedY="false" width="520" tickCounterLabel="ticks" maxPycor="64" updateMode="1" maxPxcor="64" minPxcor="-64"></view>
-    <button x="85" y="65" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="Setup">setup</button>
-    <button x="85" y="112" height="40" disableUntilTicks="true" forever="true" kind="Observer" width="55" display="Go">go</button>
-    <monitor x="1080" precision="0" y="301" height="60" fontSize="11" width="150" display="Total Virtual Vehicle Queue">total-virtual-vehicle-queue</monitor>
-    <monitor x="1251" precision="17" y="21" height="60" fontSize="11" width="150" display="Average Queue">average-queue-length</monitor>
-    <slider x="194" step="0.01" y="315" max="0.5" width="250" display="north-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="north-arrival-rate" units="%"></slider>
-    <slider x="194" step="0.01" y="374" max="0.5" width="250" display="south-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="south-arrival-rate" units="%"></slider>
-    <slider x="194" step="0.01" y="433" max="0.5" width="250" display="east-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="east-arrival-rate" units="%"></slider>
-    <slider x="194" step="0.01" y="485" max="0.5" width="250" display="west-arrival-rate" height="50" min="0" direction="Horizontal" default="0.05" variable="west-arrival-rate" units="%"></slider>
-    <slider x="194" step="1" y="197" max="1000" width="250" display="light-duration" height="50" min="0" direction="Horizontal" default="40.0" variable="light-duration"></slider>
-    <slider x="194" step="1" y="138" max="10000" width="250" display="traffic-seed" height="50" min="0" direction="Horizontal" default="42.0" variable="traffic-seed"></slider>
-    <monitor x="1080" precision="0" y="21" height="60" fontSize="11" width="150" display="Northbound Physical Queue">northbound-physical-queue</monitor>
-    <monitor x="1080" precision="0" y="91" height="60" fontSize="11" width="150" display="Southbound Physical Queue">southbound-physical-queue</monitor>
-    <monitor x="1080" precision="0" y="161" height="60" fontSize="11" width="150" display="Eastbound Physical Queue">eastbound-physical-queue</monitor>
-    <monitor x="1080" precision="0" y="231" height="60" fontSize="11" width="150" display="Westbound Physical Queue">westbound-physical-queue</monitor>
-    <monitor x="1080" precision="0" y="301" height="60" fontSize="11" width="150" display="Northbound Virtual Queue">northbound-virtual-queue</monitor>
-    <monitor x="1080" precision="0" y="370" height="60" fontSize="11" width="150" display="Southbound Virtual Queue">southbound-virtual-queue</monitor>
-    <monitor x="1080" precision="0" y="440" height="60" fontSize="11" width="150" display="Eastbound Virtual Queue">eastbound-virtual-queue</monitor>
-    <monitor x="1080" precision="0" y="510" height="60" fontSize="11" width="150" display="Westbound Virtual Queue">westbound-virtual-queue</monitor>
-    <monitor x="1400" precision="0" y="463" height="60" fontSize="11" width="150" display="Total Arrival Requests">total-arrival-requests</monitor>
-    <monitor x="1400" precision="0" y="529" height="60" fontSize="11" width="150" display="Completed Vehicles">completed-vehicles</monitor>
-    <monitor x="1400" precision="0" y="595" height="60" fontSize="11" width="150" display="Vehicle Count Error">vehicle-count-error</monitor>
-    <monitor x="1251" precision="17" y="165" height="60" fontSize="11" width="150" display="Throughput">throughput</monitor>
-    <monitor x="1251" precision="17" y="93" height="60" fontSize="11" width="150" display="Max Queue">max-queue-length</monitor>
-    <monitor x="1251" precision="10" y="236" height="60" fontSize="11" width="150" display="Average Waiting Time">average-waiting-time</monitor>
-    <monitor x="1325" precision="0" y="325" height="60" fontSize="11" width="150" display="Total System Queue">total-system-queue</monitor>
-    <chooser x="194" y="69" height="60" variable="strategy" current="0" width="250" display="strategy">
+    <slider x="188" step="0.001" y="390" max="0.5" width="250" display="north-arrival-rate" height="50" min="0" direction="Horizontal" default="0.025" variable="north-arrival-rate" units="%"></slider>
+    <slider x="188" step="0.001" y="449" max="0.5" width="250" display="south-arrival-rate" height="50" min="0" direction="Horizontal" default="0.025" variable="south-arrival-rate" units="%"></slider>
+    <slider x="188" step="0.001" y="508" max="0.5" width="250" display="east-arrival-rate" height="50" min="0" direction="Horizontal" default="0.025" variable="east-arrival-rate" units="%"></slider>
+    <slider x="188" step="0.001" y="560" max="0.5" width="250" display="west-arrival-rate" height="50" min="0" direction="Horizontal" default="0.025" variable="west-arrival-rate" units="%"></slider>
+    <slider x="188" step="1" y="272" max="1000" width="250" display="light-duration" height="50" min="0" direction="Horizontal" default="80.0" variable="light-duration"></slider>
+    <slider x="188" step="1" y="213" max="10000" width="250" display="traffic-seed" height="50" min="0" direction="Horizontal" default="42.0" variable="traffic-seed"></slider>
+    <chooser x="188" y="144" height="60" variable="strategy" current="0" width="250" display="strategy">
       <choice type="string" value="fixed"></choice>
       <choice type="string" value="adaptive"></choice>
     </chooser>
-    <chooser x="182" y="0" height="60" variable="traffic-scenario" current="0" width="274" display="traffic-scenario">
+    <slider x="188" step="1" y="331" max="600" width="250" display="selected-fixed-duration" height="50" min="10" direction="Horizontal" default="40.0" variable="selected-fixed-duration"></slider>
+    <monitor x="1260" precision="17" y="108" height="60" fontSize="11" width="150" display="Max Queue">max-queue-length</monitor>
+    <monitor x="1260" precision="0" y="540" height="60" fontSize="11" width="150" display="Vehicle Count Error">vehicle-count-error</monitor>
+    <monitor x="1260" precision="17" y="36" height="60" fontSize="11" width="150" display="Average Queue">average-queue-length</monitor>
+    <monitor x="1260" precision="0" y="396" height="60" fontSize="11" width="150" display="Total Arrival Requests">total-arrival-requests</monitor>
+    <monitor x="1260" precision="0" y="468" height="60" fontSize="11" width="150" display="Completed Vehicles">completed-vehicles</monitor>
+    <monitor x="1260" precision="17" y="180" height="60" fontSize="11" width="150" display="Throughput">throughput</monitor>
+    <monitor x="1260" precision="10" y="252" height="60" fontSize="11" width="150" display="Average Waiting Time">average-waiting-time</monitor>
+    <monitor x="1260" precision="0" y="324" height="60" fontSize="11" width="150" display="Total System Queue">total-system-queue</monitor>
+    <monitor x="1061" precision="0" y="36" height="60" fontSize="11" width="185" display="Northbound Physical Queue">northbound-physical-queue</monitor>
+    <monitor x="1061" precision="0" y="540" height="60" fontSize="11" width="185" display="Westbound Virtual Queue">westbound-virtual-queue</monitor>
+    <monitor x="1061" precision="0" y="477" height="60" fontSize="11" width="185" display="Eastbound Virtual Queue">eastbound-virtual-queue</monitor>
+    <monitor x="1061" precision="0" y="414" height="60" fontSize="11" width="185" display="Southbound Virtual Queue">southbound-virtual-queue</monitor>
+    <monitor x="1061" precision="0" y="288" height="60" fontSize="11" width="185" display="Northbound Virtual Queue">northbound-virtual-queue</monitor>
+    <monitor x="1061" precision="0" y="225" height="60" fontSize="11" width="185" display="Westbound Physical Queue">westbound-physical-queue</monitor>
+    <monitor x="1061" precision="0" y="162" height="60" fontSize="11" width="185" display="Eastbound Physical Queue">eastbound-physical-queue</monitor>
+    <monitor x="1061" precision="0" y="99" height="60" fontSize="11" width="185" display="Southbound Physical Queue">southbound-physical-queue</monitor>
+    <monitor x="1061" precision="0" y="351" height="60" fontSize="11" width="185" display="Total Virtual Vehicle Queue">total-virtual-vehicle-queue</monitor>
+    <chooser x="188" y="75" height="60" variable="traffic-scenario" current="0" width="250" display="traffic-scenario">
       <choice type="string" value="balanced"></choice>
       <choice type="string" value="north-south-heavy"></choice>
       <choice type="string" value="east-west-heavy"></choice>
     </chooser>
-    <slider x="194" step="1" y="256" max="600" width="250" display="selected-fixed-duration" height="50" min="10" direction="Horizontal" default="40.0" variable="selected-fixed-duration"></slider>
+    <button x="744" y="20" height="40" disableUntilTicks="true" forever="true" kind="Observer" width="55" display="Go">go</button>
+    <button x="667" y="20" height="40" disableUntilTicks="false" forever="false" kind="Observer" width="55" display="Setup">setup</button>
+    <plot x="1450" autoPlotX="true" yMax="30.0" autoPlotY="true" yAxis="Average Waiting Time" y="35" xMin="0.0" height="175" legend="false" xMax="10.0" yMin="0.0" width="230" xAxis="Episode" display="Average Waiting Time per Episode">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="pen-0" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="1450" autoPlotX="true" yMax="5.0" autoPlotY="true" yAxis="Average Queue" y="215" xMin="0.0" height="175" legend="false" xMax="10.0" yMin="0.0" width="230" xAxis="Episode" display="Average Queue per Episode">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="pen-0" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
+    <plot x="1450" autoPlotX="true" yMax="1.0" autoPlotY="true" yAxis="Epsilon" y="395" xMin="0.0" height="175" legend="false" xMax="10.0" yMin="0.0" width="230" xAxis="Episode" display="Epsilon per Episode">
+      <setup></setup>
+      <update></update>
+      <pen interval="1.0" mode="0" display="pen-0" color="-16777216" legend="true">
+        <setup></setup>
+        <update></update>
+      </pen>
+    </plot>
   </widgets>
   <info>## WHAT IS IT?
 

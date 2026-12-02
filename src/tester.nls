@@ -11,21 +11,24 @@ end
 
 
 to-report fixed-time-configurations
-  report [30 40 50 60 70 80 90 100 110 120]
+  report [30 40 50 60 70 80 90 100 110 120 150]
 end
 
 
 to-report test-one [controller test-seed episode-length fixed-duration]
   set strategy controller
   
-  set arrival-seed test-seed
-  random-seed test-seed
+  random-seed (test-seed + 1000000)
   
   rl-reset-episode
+  
+  set arrival-trace []
   
   set rl-training? false
   set rl-epsilon 0
 
+  set use-arrival-schedule? true
+  
   if controller = "fixed" [
     set light-duration fixed-duration
   ]
@@ -33,6 +36,8 @@ to-report test-one [controller test-seed episode-length fixed-duration]
   repeat episode-length [
     go
   ]
+  
+  set use-arrival-schedule? false
   
   report (list
     controller
@@ -60,6 +65,8 @@ to run-benchmark [episode-length seeds]
   set test-record-arrivals? true
 
   foreach seeds [test-seed ->
+    generate-arrival-schedule test-seed episode-length
+    
     ;; Run fixed-time controller
     let fixed-result test-one "fixed" test-seed episode-length selected-fixed-duration
 
@@ -199,6 +206,8 @@ to run-fixed-time-calibration [episode-length seeds]
     )
 
     foreach seeds [test-seed ->
+      generate-arrival-schedule test-seed episode-length
+      
       let result
         test-one "fixed" test-seed episode-length duration
 
@@ -328,4 +337,38 @@ to export-fixed-time-calibration
     " records to "
     filename
   )
+end
+
+
+to export-training-history
+  file-open "training-history.csv"
+  file-print "episode,epsilon,average-wait,average-queue,throughput"
+
+  foreach rl-training-history [row ->
+    file-print (word
+      item 0 row ","
+      item 1 row ","
+      item 2 row ","
+      item 3 row ","
+      item 4 row
+    )
+  ]
+
+  file-close
+end
+
+
+to export-reward-history
+  file-open "reward-history.csv"
+
+  file-print "episode,cumulative-reward"
+
+  foreach rl-reward-history [row ->
+    file-print (word
+      item 0 row ","
+      item 1 row
+    )
+  ]
+
+  file-close
 end

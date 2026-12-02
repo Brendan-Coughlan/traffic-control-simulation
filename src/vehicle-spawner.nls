@@ -13,7 +13,7 @@ to setup-traffic-demand
   ]
 
   if traffic-scenario = "north-south-heavy" [
-    set north-demand 2
+    set north-demand 1.5
     set east-demand 0.5
     set south-demand 1.5
     set west-demand 0.5
@@ -21,42 +21,57 @@ to setup-traffic-demand
 
   if traffic-scenario = "east-west-heavy" [
     set north-demand 0.5
-    set east-demand 2
+    set east-demand 1.5
     set south-demand 0.5
     set west-demand 1.5
   ]
 end
 
 
-to spawn-vehicles  
-  foreach [0 90 180 270] [direction ->
-    let arrival-rate 0
+to generate-arrival-schedule [seed duration]
+  set arrival-schedule []
+  random-seed seed
+  
+  foreach (range duration) [t ->
+    let tick-arrivals []
     
-    if direction = 0 [
-      set arrival-rate north-arrival-rate * north-demand
-    ]
-    
-    if direction = 90 [
-      set arrival-rate east-arrival-rate * east-demand
-    ]
-
-    if direction = 180 [
-      set arrival-rate south-arrival-rate * south-demand
-    ]
-
-    if direction = 270 [
-      set arrival-rate west-arrival-rate * west-demand
-    ]
-    set arrival-rate min (list 1 arrival-rate)
-    
-    let index position direction [0 90 180 270]
-    
-    with-local-randomness [
-      random-seed (arrival-seed + ticks + 1009 + index)
+    foreach [0 90 180 270] [direction ->
+      let arrival-rate 0
+      
+      if direction = 0 [
+        set arrival-rate north-arrival-rate * north-demand
+      ]
+      if direction = 90 [
+        set arrival-rate east-arrival-rate * east-demand
+      ]
+      if direction = 180 [
+        set arrival-rate south-arrival-rate * south-demand
+      ]
+      if direction = 270 [
+        set arrival-rate west-arrival-rate * west-demand
+      ]
+      
+      set arrival-rate min (list 1 arrival-rate)
+      
       if random-float 1 < arrival-rate [
+        set tick-arrivals lput direction tick-arrivals
+      ]
+    ]
+    
+    set arrival-schedule lput tick-arrivals arrival-schedule
+  ]
+end
+
+
+to spawn-vehicles  
+  ifelse use-arrival-schedule? [
+    if ticks < length arrival-schedule [
+      foreach (item ticks arrival-schedule) [direction ->
+        let index position direction [0 90 180 270]
         let queue item index pending-spawns
         
         set pending-spawns replace-item index pending-spawns (lput ticks queue)
+        
         set total-arrival-requests total-arrival-requests + 1
         
         if test-record-arrivals? [
@@ -64,8 +79,42 @@ to spawn-vehicles
         ]
       ]
     ]
+  ] [
+    foreach [0 90 180 270] [direction ->
+      let arrival-rate 0
+      
+      if direction = 0 [
+        set arrival-rate north-arrival-rate * north-demand
+      ]
+      
+      if direction = 90 [
+        set arrival-rate east-arrival-rate * east-demand
+      ]
+      
+      if direction = 180 [
+        set arrival-rate south-arrival-rate * south-demand
+      ]
+      
+      if direction = 270 [
+        set arrival-rate west-arrival-rate * west-demand
+      ]
+      set arrival-rate min (list 1 arrival-rate)
+      
+      let index position direction [0 90 180 270]
+      
+      if random-float 1 < arrival-rate [
+        let queue item index pending-spawns
+        
+        set pending-spawns replace-item index pending-spawns (lput ticks queue)
+        set total-arrival-requests total-arrival-requests + 1
+      
+        if test-record-arrivals? [
+          set arrival-trace lput (list ticks direction) arrival-trace
+        ]
+      ]
+    ]
   ]
-    
+  
   foreach [0 90 180 270] [direction ->
     let index position direction [0 90 180 270]
     
@@ -115,7 +164,6 @@ to spawn-vehicles
           set heading direction
           setxy spawn-x spawn-y
         ]
-        
         set total-vehicles-generated total-vehicles-generated + 1
         
         set pending-spawns replace-item index pending-spawns (but-first queue)
